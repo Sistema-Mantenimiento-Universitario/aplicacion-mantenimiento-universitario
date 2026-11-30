@@ -97,7 +97,7 @@ Todos los errores responden con el mismo formato JSON:
   "ok": false,
   "mensaje": "Descripción del error para mostrar al usuario",
   "errores": [
-    { "campo": "titulo", "mensaje": "El título es obligatorio" }
+    { "campo": "titulo", "mensaje": "El título es un campo obligatorio" }
   ]
 }
 ```

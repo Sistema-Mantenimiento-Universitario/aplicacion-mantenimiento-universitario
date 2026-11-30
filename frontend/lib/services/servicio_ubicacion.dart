@@ -20,6 +20,16 @@ class ServicioUbicacion {
   const ServicioUbicacion();
 
   Future<Coordenadas> obtenerUbicacion() async {
+    try {
+      return await _leerUbicacion();
+    } on UbicacionException {
+      rethrow;
+    } catch (_) {
+      throw UbicacionException('No se pudo obtener la ubicación');
+    }
+  }
+
+  Future<Coordenadas> _leerUbicacion() async {
     // El GPS del dispositivo debe estar encendido
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw UbicacionException(

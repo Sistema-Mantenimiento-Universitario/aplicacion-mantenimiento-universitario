@@ -1,7 +1,6 @@
 -- Datos de prueba. Ejecutar después de schema.sql.
--- Las contraseñas se guardan como hash bcrypt (10 rondas), nunca en texto plano:
---   usuario@uaa.mx  -> Usuario123
---   operador@uaa.mx -> Operador123
+-- Las contraseñas se guardan como hash bcrypt (10 rondas), nunca en texto plano.
+-- No se publican en el repositorio: se piden al equipo.
 
 USE mantenimiento_universitario;
 

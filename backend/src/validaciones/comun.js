@@ -6,7 +6,7 @@ const ESTADOS = ['pendiente', 'asignada', 'en_proceso', 'finalizada', 'cancelada
 const validarTexto = (valor, campo, etiqueta, min, max, errores) => {
   const texto = typeof valor === 'string' ? valor.trim() : '';
   if (!texto) {
-    errores.push({ campo, mensaje: `${etiqueta} es obligatorio` });
+    errores.push({ campo, mensaje: `${etiqueta} es un campo obligatorio` });
   } else if (texto.length < min || texto.length > max) {
     errores.push({ campo, mensaje: `${etiqueta} debe tener entre ${min} y ${max} caracteres` });
   }

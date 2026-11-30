@@ -374,8 +374,8 @@ class ApiIncidenciasRepository implements IncidenciasRepository {
   static String _mensajePorCodigo(int codigo, String recurso) =>
       switch (codigo) {
         401 => 'Sesión expirada. Inicia sesión de nuevo',
-        403 => 'No tienes permiso para realziar esta acción',
-        404 => 'El servidor no encontró el $recurso (404)',
-        _ => 'Error $codigo al obtener el $recurso',
+        403 => 'No tienes permiso para realizar esta acción',
+        404 => 'El servidor no encontró $recurso (404)',
+        _ => 'Error $codigo del servidor con $recurso',
       };
 }

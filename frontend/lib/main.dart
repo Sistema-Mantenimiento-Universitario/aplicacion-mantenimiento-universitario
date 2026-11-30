@@ -20,20 +20,16 @@ import 'pages/rutas.dart';
 import 'services/servicio_agitado.dart';
 import 'theme/app_theme.dart';
 
-/// URL base de la API (docs/api.md). Incluye el prefijo /api.
-/// En emulador Android sería 'http://10.0.2.2:3000/api'.
+// URL base de la API (docs/api.md). Incluye el prefijo /api.
+// Para usar un backend local: --dart-define=API_URL=http://localhost:3000/api
 const String kApiBaseUrl = String.fromEnvironment(
   'API_URL',
-  defaultValue: 'http://localhost:3000/api',
+  defaultValue: 'https://aplicacion-mantenimiento-universitario-production.up.railway.app/api',
 );
 
-// TODO: cambiar defaultValue a true cuando el backend tenga
-// POST /api/auth/login, GET /api/incidencias/resumen,
-// GET /api/incidencias y GET /api/categorias,
-// POST /api/incidencias y PUT /api/incidencias/:id.
-/// false: datos simulados. true backend real:
-///   `flutter run -d chrome --dart-define=API_REAL=true`
-const bool kUsarApiReal = bool.fromEnvironment('API_REAL', defaultValue: false);
+// true: backend real. false: datos simulados:
+// flutter run -d chrome --dart-define=API_REAL=false
+const bool kUsarApiReal = bool.fromEnvironment('API_REAL', defaultValue: true);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

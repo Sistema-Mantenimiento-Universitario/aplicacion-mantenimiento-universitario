@@ -347,6 +347,13 @@ class _FormularioIncidenciaPageState extends State<FormularioIncidenciaPage> {
   }
 
   Widget _contenido() {
+    // Reportar y editar le corresponde al usuario. El backend también lo valida
+    if (widget.usuario.esOperador) {
+      return const _Aviso(
+        icono: Icons.lock_outline,
+        mensaje: 'Solo los usuarios pueden reportar y editar incidencias',
+      );
+    }
     if (!_puedeEditar) {
       return const _Aviso(
         icono: Icons.lock_outline,

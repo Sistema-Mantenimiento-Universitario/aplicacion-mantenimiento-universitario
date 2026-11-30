@@ -4,14 +4,9 @@ Aplicación para reportar y dar seguimiento a fallas en las instalaciones de la 
 
 **Versión web:** https://mantenimiento-universitario.vercel.app
 
-> Por ahora la versión publicada usa datos simulados: Las incidencias que se crean se guardan solo en el navegador de ese dispositivo y se pierden al recargar. Cuando el backend esté desplegado, se publicará la versión conectada a él.
+La app se conecta con el backend desplegado en Railway (ver [backend/README.md](../backend/README.md)). Las incidencias se guardan en la base de datos central y se pueden consultar desde cualquier dispositivo.
 
-## Usuarios de prueba (datos simulados)
-
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Usuario | `ana@correo.com` | `Ana12345` |
-| Operador | `luis@correo.com` | `Luis12345` |
+Las cuentas de prueba se entregan en privado.
 
 ## Requisitos
 
@@ -28,17 +23,21 @@ flutter run              # Elegir el dispositivo
 flutter test             
 ```
 
-Por defecto la app usa datos simulados. Para usar el backend real:
+Por defecto la app usa el backend desplegado. Para usar uno local:
 
 ```bash
-flutter run --dart-define=API_REAL=true --dart-define=API_URL=http://localhost:3000/api
+flutter run --dart-define=API_URL=http://localhost:3000/api
 ```
 
-En el emulador de Android, `localhost` es `http://10.0.2.2:3000/api`.
+Para usar datos simulados, sin conexión:
+
+```bash
+flutter run --dart-define=API_REAL=false
+```
 
 ## Generar las versiones
 
-Todos los comandos se ejecutan desde `frontend`. Para apuntar al backend desplegado, agregar a cada uno `--dart-define=API_REAL=true --dart-define=API_URL=https://<backend>/api`.
+Todos los comandos se ejecutan desde `frontend`. Las versiones se conectan por defecto con el backend desplegado; para usar otro se agrega `--dart-define=API_URL=https://<backend>/api`.
 
 ### Android (APK)
 

@@ -111,21 +111,23 @@ class _MyAppState extends State<MyApp> {
 
   // Listado con el repositorio y el token de la sesión actual
   Widget _listado() => _conSesion(
-    (usuario) => ListadoIncidenciasPage(
-      usuario: usuario,
-      repositorio: _incidenciasPara(usuario),
-      onSesionExpirada: _sesion.cerrarSesion,
-      servicioAgitado: widget.servicioAgitado,
-    ),
+    (usuario) => usuario.esOperador
+        ? _panelDe(usuario)
+        : ListadoIncidenciasPage(
+            usuario: usuario,
+            repositorio: _incidenciasPara(usuario),
+            onSesionExpirada: _sesion.cerrarSesion,
+            servicioAgitado: widget.servicioAgitado,
+          ),
   );
   // Panel del operador (F10)
-  Widget _panelOperador() => _conSesion(
-    (usuario) => PanelOperadorPage(
-      usuario: usuario,
-      repositorio: _incidenciasPara(usuario),
-      onSesionExpirada: _sesion.cerrarSesion,
-      servicioAgitado: widget.servicioAgitado,
-    ),
+  Widget _panelOperador() => _conSesion(_panelDe);
+
+  Widget _panelDe(Usuario usuario) => PanelOperadorPage(
+    usuario: usuario,
+    repositorio: _incidenciasPara(usuario),
+    onSesionExpirada: _sesion.cerrarSesion,
+    servicioAgitado: widget.servicioAgitado,
   );
   // Si la ruta recibe una Incidencia se abre en modo edición
   Widget _formulario(BuildContext context) {

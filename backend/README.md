@@ -38,7 +38,13 @@ Desde la pestaña Console del servicio de MySQL:
 mysql -u root -p"$MYSQL_ROOT_PASSWORD"
 ```
 
-Y pegar, en este orden, el contenido de `database/schema.sql`, `database/datos_prueba.sql` y `database/datos_categorias.sql`. Las tablas quedan en la base `mantenimiento_universitario`; el visor Data de Railway solo muestra la base `railway`, así que las consultas se hacen desde la consola.
+Y pegar, en este orden, el contenido de `database/schema.sql` y `database/datos_prueba.sql`. Las tablas quedan en la base `mantenimiento_universitario`; el visor Data de Railway solo muestra la base `railway`, así que las consultas se hacen desde la consola.
+
+**`database/datos_categorias.sql` no se pega en la consola:** la consola de Railway borra los acentos al pegar ("Plomería" queda como "Plomera") y tampoco los muestra en los resultados. Las categorías se cargan con `POST /api/categorias` usando la cuenta de operador, o con MySQL Workbench conectado con los datos de `MYSQL_PUBLIC_URL`. Para revisar los acentos desde la consola:
+
+```sql
+SELECT id_categoria, HEX(nombre) FROM categorias;  -- "í" aparece como C3AD y "ó" como C3B3
+```
 
 ## Fechas
 

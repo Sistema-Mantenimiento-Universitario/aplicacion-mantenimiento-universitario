@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 
 /// Paleta de la aplicación
-/// (coolors.co/fefced-faf2b5-f0d200-e2b2ff-a767ff).
 class AppColors {
   static const crema = Color(0xFFFEFCED);
-  static const amarilloClaro = Color(0xFFFAF2B5);
-  static const amarillo = Color(0xFFF0D200);
-  static const lilaClaro = Color(0xFFE2B2FF);
-  static const morado = Color(0xFFA767FF);
+  static const amarilloClaro = Color(0xFFFCF4DA);
+  static const amarillo = Color(0xFFEFC84A);
+  static const lilaSuave = Color(0xFFEBE5F8);
+  static const lilaClaro = Color(0xFFDAD0F0);
+  static const morado = Color(0xFF5F45A8);
+  static const moradoOscuro = Color(0xFF4B348C);
+
+  // Estados finalizada y cancelada
+  static const verdeClaro = Color(0xFFE2F3E6);
+  static const verde = Color(0xFF8CCB9F);
+  static const grisClaro = Color(0xFFF0F0F3);
+  static const gris = Color(0xFFB8B8C2);
 
   /// Texto oscuro, como el de la referencia.
   static const texto = Color(0xFF2D2A3A);
@@ -54,15 +61,15 @@ class AppTheme {
       onTertiary: AppColors.texto,
       error: Color(0xFFB3261E),
       onError: AppColors.blanco,
-      surface: AppColors.crema,
+      surface: AppColors.blanco,
       onSurface: AppColors.texto,
     );
 
     return ThemeData(
       colorScheme: esquema,
-      scaffoldBackgroundColor: AppColors.crema,
+      scaffoldBackgroundColor: AppColors.blanco,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.amarillo,
+        backgroundColor: AppColors.blanco,
         foregroundColor: AppColors.texto,
         elevation: 0,
         scrolledUnderElevation: 0,

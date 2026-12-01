@@ -412,7 +412,7 @@ class _InfoEstado {
         return const _InfoEstado(
           etiqueta: 'Asignadas',
           icono: Icons.assignment_ind_outlined,
-          fondo: AppColors.lilaClaro,
+          fondo: AppColors.lilaSuave,
           acento: AppColors.morado,
           sobreAcento: AppColors.blanco,
           orden: 1,
@@ -430,17 +430,17 @@ class _InfoEstado {
         return const _InfoEstado(
           etiqueta: 'Finalizadas',
           icono: Icons.check,
-          fondo: AppColors.blanco,
-          acento: AppColors.morado,
-          sobreAcento: AppColors.blanco,
+          fondo: AppColors.verdeClaro,
+          acento: AppColors.verde,
+          sobreAcento: AppColors.texto,
           orden: 3,
         );
       case 'cancelada':
         return const _InfoEstado(
           etiqueta: 'Canceladas',
           icono: Icons.block,
-          fondo: AppColors.blanco,
-          acento: AppColors.lilaClaro,
+          fondo: AppColors.grisClaro,
+          acento: AppColors.gris,
           sobreAcento: AppColors.texto,
           orden: 4,
         );

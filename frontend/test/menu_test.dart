@@ -15,6 +15,7 @@ import 'package:mantenimiento_universitario/pages/listado_incidencias_page.dart'
 import 'package:mantenimiento_universitario/pages/panel_operador_page.dart';
 import 'package:mantenimiento_universitario/pages/perfil_page.dart';
 import 'package:mantenimiento_universitario/pages/rutas.dart';
+import 'package:mantenimiento_universitario/widgets/menu_inferior.dart';
 import 'package:mantenimiento_universitario/widgets/menu_lateral.dart';
 
 const _ana = {
@@ -174,5 +175,69 @@ void main() {
 
     expect(find.byType(MenuLateral), findsNothing);
     expect(find.byType(HomePage), findsOneWidget);
+  });
+
+  group('Menú inferior', () {
+    Finder enBarra(String texto) => find.descendant(
+      of: find.byType(MenuInferior),
+      matching: find.text(texto),
+    );
+
+    Future<void> tocar(WidgetTester tester, String texto) async {
+      await tester.tap(enBarra(texto));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Cada rol ve sus opciones', (tester) async {
+      await _abrir(tester, persona: _ana, ancho: 420);
+
+      expect(enBarra('Inicio'), findsOneWidget);
+      expect(enBarra('Nueva'), findsOneWidget);
+      expect(enBarra('Mis incidencias'), findsOneWidget);
+      expect(enBarra('Perfil'), findsOneWidget);
+      expect(enBarra('Administrar'), findsNothing);
+    });
+
+    testWidgets('El operador solo ve las suyas', (tester) async {
+      await _abrir(tester, persona: _luis, ancho: 420);
+
+      expect(enBarra('Administrar'), findsOneWidget);
+      expect(enBarra('Nueva'), findsNothing);
+      expect(enBarra('Mis incidencias'), findsNothing);
+    });
+
+    testWidgets('Cambia de pantalla y regresa al inicio', (tester) async {
+      await _abrir(tester, persona: _ana, ancho: 420);
+
+      await tocar(tester, 'Mis incidencias');
+      expect(find.byType(ListadoIncidenciasPage), findsOneWidget);
+
+      await tocar(tester, 'Nueva');
+      expect(find.byType(FormularioIncidenciaPage), findsOneWidget);
+
+      await tocar(tester, 'Inicio');
+      expect(find.byType(FormularioIncidenciaPage), findsNothing);
+      expect(find.byType(HomePage), findsOneWidget);
+    });
+
+    testWidgets('Se oculta con el teclado abierto', (tester) async {
+      await _abrir(
+        tester,
+        persona: _ana,
+        ancho: 420,
+        ruta: Rutas.nuevaIncidencia,
+      );
+      expect(find.byType(MenuInferior), findsOneWidget);
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+      await tester.pumpAndSettle();
+      expect(find.byType(MenuInferior), findsNothing);
+    });
+
+    testWidgets('Sin sesión no sale', (tester) async {
+      await _abrir(tester, ancho: 420);
+
+      expect(find.byType(MenuInferior), findsNothing);
+    });
   });
 }

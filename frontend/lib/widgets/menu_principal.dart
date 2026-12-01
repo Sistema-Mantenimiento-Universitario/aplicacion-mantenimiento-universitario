@@ -6,13 +6,16 @@ import '../models/usuario.dart';
 import '../pages/perfil_page.dart';
 import '../pages/rutas.dart';
 import 'menu_lateral.dart';
+import 'menu_inferior.dart';
 
 class OpcionMenu {
-  const OpcionMenu(this.icono, this.titulo, this.ruta);
+  const OpcionMenu(this.icono, this.titulo, this.ruta, {String? tituloCorto})
+    : tituloCorto = tituloCorto ?? titulo;
 
   final IconData icono;
   final String titulo;
   final String ruta;
+  final String tituloCorto;
 
   // Cada rol ve solo sus opciones. El permiso real lo valida el backend
   static List<OpcionMenu> de(Usuario usuario) => [
@@ -28,6 +31,7 @@ class OpcionMenu {
         Icons.add_circle_outline,
         'Nueva incidencia',
         Rutas.nuevaIncidencia,
+        tituloCorto: 'Nueva',
       ),
     if (!usuario.esOperador)
       const OpcionMenu(
@@ -133,10 +137,14 @@ class MenuPrincipal extends StatelessWidget {
             : null;
         final visible = usuario != null && _conMenu.contains(ruta);
         final ancho = MediaQuery.sizeOf(context).width;
+        final lateral = visible && ancho >= anchoLateral;
+        // Con el teclado abierto se oculta para no quitar espacio
+        final inferior =
+            visible && !lateral && MediaQuery.viewInsetsOf(context).bottom == 0;
 
         return Row(
           children: [
-            if (visible && ancho >= anchoLateral)
+            if (lateral)
               MenuLateral(
                 opciones: OpcionMenu.de(usuario),
                 rutaActual: _rutaMarcada(usuario, ruta),
@@ -145,7 +153,26 @@ class MenuPrincipal extends StatelessWidget {
               )
             else
               const SizedBox.shrink(),
-            Expanded(child: child),
+            Expanded(
+              child: Column(
+                children: [
+                  Expanded(
+                    // El menú ya deja libre la parte de abajo de la pantalla
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeBottom: inferior,
+                      child: child,
+                    ),
+                  ),
+                  if (inferior)
+                    MenuInferior(
+                      opciones: OpcionMenu.de(usuario),
+                      rutaActual: _rutaMarcada(usuario, ruta),
+                      onIr: _ir,
+                    ),
+                ],
+              ),
+            ),
           ],
         );
       },

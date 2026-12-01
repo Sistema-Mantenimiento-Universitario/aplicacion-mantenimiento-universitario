@@ -4,7 +4,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/usuario.dart';
-import 'incidencias_repository.dart' show ApiException;
+import 'incidencias_repository.dart'
+    show ApiException, mensajeSinConexion, mensajeTiempoAgotado;
 
 /// Autenticación (docs/api.md -> Autenticación).
 /// Implementaciones:
@@ -75,9 +76,9 @@ class ApiAuthRepository implements AuthRepository {
     try {
       res = await peticion().timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw ApiException('El servidor tardó demasiado en responder');
+      throw ApiException(mensajeTiempoAgotado);
     } catch (_) {
-      throw ApiException('No se pudo conectar con el servidor');
+      throw ApiException(mensajeSinConexion);
     }
 
     dynamic body;
@@ -91,7 +92,11 @@ class ApiAuthRepository implements AuthRepository {
       final mensaje = body is Map ? body['mensaje'] as String? : null;
       throw ApiException(
         mensaje ??
-            (res.statusCode == 401 ? mensaje401 : 'Error ${res.statusCode}'),
+            switch (res.statusCode) {
+              401 => mensaje401,
+              >= 500 => 'Error del servidor. Intenta más tarde',
+              _ => 'Error ${res.statusCode}',
+            },
         statusCode: res.statusCode,
       );
     }

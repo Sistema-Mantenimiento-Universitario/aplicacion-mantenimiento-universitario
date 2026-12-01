@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data/auth_fake_repository.dart';
 import 'data/preferencias_storage.dart';
 import 'data/auth_repository.dart';
+import 'data/cliente_con_cache.dart';
 import 'data/incidencias_fake_repository.dart';
 import 'data/incidencias_repository.dart';
 import 'data/sesion_controller.dart';
@@ -19,6 +20,7 @@ import 'pages/panel_operador_page.dart';
 import 'pages/rutas.dart';
 import 'services/servicio_agitado.dart';
 import 'theme/app_theme.dart';
+import 'widgets/aviso_conexion.dart';
 
 // URL base de la API (docs/api.md). Incluye el prefijo /api.
 // Para usar un backend local: --dart-define=API_URL=http://localhost:3000/api
@@ -88,7 +90,12 @@ class _MyAppState extends State<MyApp> {
   IncidenciasRepository _incidenciasPara(Usuario usuario) =>
       widget.crearIncidenciasRepository?.call(usuario) ??
       (kUsarApiReal
-          ? ApiIncidenciasRepository(baseUrl: kApiBaseUrl, token: usuario.token)
+          ? ApiIncidenciasRepository(
+              baseUrl: kApiBaseUrl,
+              token: usuario.token,
+              // Guarda las consultas para mostrarlas sin conexión
+              client: ClienteConCache(idUsuario: usuario.id),
+            )
           : FakeIncidenciasRepository(
               idUsuario: usuario.id,
               esOperador: usuario.esOperador,
@@ -214,6 +221,9 @@ class _MyAppState extends State<MyApp> {
         theme: AppTheme.claro,
         darkTheme: AppTheme.oscuro,
         themeMode: modo,
+        // Aviso de "Sin conexión" arriba de todas las pantallas
+        builder: (context, pantalla) =>
+            AvisoConexion(child: pantalla ?? const SizedBox.shrink()),
         // La raíz escucha la sesión: login, carga o pantalla principal.
         home: ListenableBuilder(
           listenable: _sesion,

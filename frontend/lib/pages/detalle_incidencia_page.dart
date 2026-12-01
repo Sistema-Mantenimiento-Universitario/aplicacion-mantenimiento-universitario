@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/cliente_con_cache.dart';
 import '../data/incidencias_repository.dart';
 import '../models/estado_incidencia.dart';
 import '../models/evidencia.dart';
@@ -67,6 +68,14 @@ class _DetalleIncidenciaPageState extends State<DetalleIncidenciaPage> {
   void initState() {
     super.initState();
     _cargar();
+    // "Reintentar" en el aviso de sin conexión
+    solicitudRecarga.addListener(_cargar);
+  }
+
+  @override
+  void dispose() {
+    solicitudRecarga.removeListener(_cargar);
+    super.dispose();
   }
 
   Future<void> _cargar() async {
@@ -210,6 +219,12 @@ class _DetalleIncidenciaPageState extends State<DetalleIncidenciaPage> {
       appBar: AppBar(
         title: const Text('Detalle de incidencia'),
         actions: [
+          IconButton(
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh),
+            // Desactivado mientras carga o se cancela la incidencia
+            onPressed: _cargando || _cancelando ? null : _cargar,
+          ),
           if (_puedeEditar)
             IconButton(
               tooltip: 'Editar',

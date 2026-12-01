@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/cliente_con_cache.dart';
 import '../data/incidencias_repository.dart';
 import '../models/categoria.dart';
 import '../models/estado_incidencia.dart';
@@ -70,10 +71,18 @@ class _ListadoIncidenciasPageState extends State<ListadoIncidenciasPage> {
     _escuchaAgitado = widget.servicioAgitado?.agitados.listen(
       (_) => _alAgitar(),
     );
+    // "Reintentar" en el aviso de sin conexión
+    solicitudRecarga.addListener(_recargarTodo);
+  }
+
+  void _recargarTodo() {
+    _cargarCategorias();
+    _cargar();
   }
 
   @override
   void dispose() {
+    solicitudRecarga.removeListener(_recargarTodo);
     _espera?.cancel();
     _escuchaAgitado?.cancel();
     _buscador.dispose();

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/cliente_con_cache.dart';
 import '../data/incidencias_repository.dart';
 import '../models/estado_incidencia.dart';
 import '../models/incidencia.dart';
@@ -79,10 +80,13 @@ class _PanelOperadorPageState extends State<PanelOperadorPage> {
     _escuchaAgitado = widget.servicioAgitado?.agitados.listen(
       (_) => _alAgitar(),
     );
+    // "Reintentar" en el aviso de sin conexión
+    solicitudRecarga.addListener(_cargar);
   }
 
   @override
   void dispose() {
+    solicitudRecarga.removeListener(_cargar);
     _escuchaAgitado?.cancel();
     super.dispose();
   }

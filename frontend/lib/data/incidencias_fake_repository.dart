@@ -174,6 +174,12 @@ class FakeIncidenciasRepository implements IncidenciasRepository {
   @override
   Future<Incidencia> crearIncidencia(DatosIncidencia datos) async {
     await _esperar();
+    if (esOperador) {
+      throw ApiException(
+        'No tienes permiso para realizar esta acción',
+        statusCode: 403,
+      );
+    }
     _validarUbicacion(datos);
     final nueva = Incidencia(
       id: _siguienteId++,

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/usuario.dart';
 import 'auth_repository.dart';
+import 'cliente_con_cache.dart';
 import 'incidencias_repository.dart' show ApiException;
 import 'sesion_storage.dart';
 
@@ -49,12 +50,16 @@ class SesionController extends ChangeNotifier {
   /// Lanza [ApiException] si las credenciales son incorrectas.
   Future<void> iniciarSesion(String correo, String password) async {
     final usuario = await auth.login(correo, password);
+    // Sesión nueva: no debe quedar nada guardado de otra cuenta
+    await ClienteConCache.borrarCache();
     await storage.guardar(usuario);
     _cambiar(EstadoSesion.conSesion, usuario);
   }
 
   Future<void> cerrarSesion() async {
     await storage.borrar();
+    // Lo guardado para ver sin conexión es de este usuario
+    await ClienteConCache.borrarCache();
     _cambiar(EstadoSesion.sinSesion, null);
   }
 

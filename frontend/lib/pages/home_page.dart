@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/cliente_con_cache.dart';
 import '../data/incidencias_repository.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
@@ -30,6 +31,14 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _resumen = _pedirResumen();
+    // "Reintentar" en el aviso de sin conexión
+    solicitudRecarga.addListener(_cargar);
+  }
+
+  @override
+  void dispose() {
+    solicitudRecarga.removeListener(_cargar);
+    super.dispose();
   }
 
   void _cargar() {

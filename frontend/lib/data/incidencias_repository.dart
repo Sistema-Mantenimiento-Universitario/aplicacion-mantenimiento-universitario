@@ -12,6 +12,12 @@ import '../models/incidencia.dart';
 import '../models/datos_incidencia.dart';
 import '../services/servicio_imagenes.dart';
 
+// Mensajes de red (persistencia local)
+const mensajeSinConexion =
+    'Sin conexión con el servidor. Revisa tu conexión a internet e intenta de nuevo';
+const mensajeTiempoAgotado =
+    'El servidor tardó demasiado en responder. Intenta de nuevo';
+
 /// Error de la API con el mensaje listo para mostrarse al usuario.
 class ApiException implements Exception {
   ApiException(this.mensaje, {this.statusCode, this.errores = const {}});
@@ -311,9 +317,9 @@ class ApiIncidenciasRepository implements IncidenciasRepository {
     try {
       res = await peticion.timeout(tiempoMax);
     } on TimeoutException {
-      throw ApiException('El servidor tardó demasiado en responder');
+      throw ApiException(mensajeTiempoAgotado);
     } catch (_) {
-      throw ApiException('No se pudo conectar con el servidor');
+      throw ApiException(mensajeSinConexion);
     }
 
     dynamic body;
@@ -374,8 +380,12 @@ class ApiIncidenciasRepository implements IncidenciasRepository {
   static String _mensajePorCodigo(int codigo, String recurso) =>
       switch (codigo) {
         401 => 'Sesión expirada. Inicia sesión de nuevo',
-        403 => 'No tienes permiso para realziar esta acción',
-        404 => 'El servidor no encontró el $recurso (404)',
-        _ => 'Error $codigo al obtener el $recurso',
+        403 => 'No tienes permiso para realizar esta acción',
+        404 => 'El servidor no encontró $recurso (404)',
+        408 => mensajeTiempoAgotado,
+        500 => 'Error del servidor con $recurso. Intenta más tarde',
+        502 || 503 || 504 =>
+          'El servidor no está disponible en este momento. Intenta más tarde',
+        _ => 'Error $codigo del servidor con $recurso',
       };
 }

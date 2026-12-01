@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data/auth_fake_repository.dart';
 import 'data/preferencias_storage.dart';
 import 'data/auth_repository.dart';
+import 'data/cliente_con_cache.dart';
 import 'data/incidencias_fake_repository.dart';
 import 'data/incidencias_repository.dart';
 import 'data/sesion_controller.dart';
@@ -17,28 +18,30 @@ import 'pages/listado_incidencias_page.dart';
 import 'pages/login_page.dart';
 import 'pages/panel_operador_page.dart';
 import 'pages/rutas.dart';
+import 'services/servicio_agitado.dart';
 import 'theme/app_theme.dart';
+import 'widgets/aviso_conexion.dart';
 
-/// URL base de la API (docs/api.md). Incluye el prefijo /api.
-/// En emulador Android sería 'http://10.0.2.2:3000/api'.
+// URL base de la API (docs/api.md). Incluye el prefijo /api.
+// Para usar un backend local: --dart-define=API_URL=http://localhost:3000/api
 const String kApiBaseUrl = String.fromEnvironment(
   'API_URL',
-  defaultValue: 'http://localhost:3000/api',
+  defaultValue: 'https://aplicacion-mantenimiento-universitario-production.up.railway.app/api',
 );
 
-// TODO: cambiar defaultValue a true cuando el backend tenga
-// POST /api/auth/login, GET /api/incidencias/resumen,
-// GET /api/incidencias y GET /api/categorias,
-// POST /api/incidencias y PUT /api/incidencias/:id.
-/// false: datos simulados. true backend real:
-///   `flutter run -d chrome --dart-define=API_REAL=true`
-const bool kUsarApiReal = bool.fromEnvironment('API_REAL', defaultValue: false);
+// true: backend real. false: datos simulados:
+// flutter run -d chrome --dart-define=API_REAL=false
+const bool kUsarApiReal = bool.fromEnvironment('API_REAL', defaultValue: true);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Carga el tema guardado antes de mostrar la app
   await iniciarPreferenciaTema();
-  runApp(const MyApp());
+  runApp(
+    MyApp(
+      servicioAgitado: ServicioAgitado.disponible ? ServicioAgitado() : null,
+    ),
+  );
 }
 
 class MyApp extends StatefulWidget {
@@ -47,6 +50,7 @@ class MyApp extends StatefulWidget {
     this.authRepository,
     this.sesionStorage,
     this.crearIncidenciasRepository,
+    this.servicioAgitado,
   });
 
   /// Permiten inyectar dependencias (las usan las pruebas).
@@ -54,6 +58,7 @@ class MyApp extends StatefulWidget {
   final SesionStorage? sesionStorage;
   final IncidenciasRepository Function(Usuario usuario)?
   crearIncidenciasRepository;
+  final ServicioAgitado? servicioAgitado; // Acelerómetro para recargar al agitar el celular (null: sin agitado)
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -85,7 +90,12 @@ class _MyAppState extends State<MyApp> {
   IncidenciasRepository _incidenciasPara(Usuario usuario) =>
       widget.crearIncidenciasRepository?.call(usuario) ??
       (kUsarApiReal
-          ? ApiIncidenciasRepository(baseUrl: kApiBaseUrl, token: usuario.token)
+          ? ApiIncidenciasRepository(
+              baseUrl: kApiBaseUrl,
+              token: usuario.token,
+              // Guarda las consultas para mostrarlas sin conexión
+              client: ClienteConCache(idUsuario: usuario.id),
+            )
           : FakeIncidenciasRepository(
               idUsuario: usuario.id,
               esOperador: usuario.esOperador,
@@ -108,19 +118,23 @@ class _MyAppState extends State<MyApp> {
 
   // Listado con el repositorio y el token de la sesión actual
   Widget _listado() => _conSesion(
-    (usuario) => ListadoIncidenciasPage(
-      usuario: usuario,
-      repositorio: _incidenciasPara(usuario),
-      onSesionExpirada: _sesion.cerrarSesion,
-    ),
+    (usuario) => usuario.esOperador
+        ? _panelDe(usuario)
+        : ListadoIncidenciasPage(
+            usuario: usuario,
+            repositorio: _incidenciasPara(usuario),
+            onSesionExpirada: _sesion.cerrarSesion,
+            servicioAgitado: widget.servicioAgitado,
+          ),
   );
   // Panel del operador (F10)
-  Widget _panelOperador() => _conSesion(
-    (usuario) => PanelOperadorPage(
-      usuario: usuario,
-      repositorio: _incidenciasPara(usuario),
-      onSesionExpirada: _sesion.cerrarSesion,
-    ),
+  Widget _panelOperador() => _conSesion(_panelDe);
+
+  Widget _panelDe(Usuario usuario) => PanelOperadorPage(
+    usuario: usuario,
+    repositorio: _incidenciasPara(usuario),
+    onSesionExpirada: _sesion.cerrarSesion,
+    servicioAgitado: widget.servicioAgitado,
   );
   // Si la ruta recibe una Incidencia se abre en modo edición
   Widget _formulario(BuildContext context) {
@@ -207,6 +221,9 @@ class _MyAppState extends State<MyApp> {
         theme: AppTheme.claro,
         darkTheme: AppTheme.oscuro,
         themeMode: modo,
+        // Aviso de "Sin conexión" arriba de todas las pantallas
+        builder: (context, pantalla) =>
+            AvisoConexion(child: pantalla ?? const SizedBox.shrink()),
         // La raíz escucha la sesión: login, carga o pantalla principal.
         home: ListenableBuilder(
           listenable: _sesion,

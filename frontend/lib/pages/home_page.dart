@@ -4,6 +4,7 @@ import '../data/cliente_con_cache.dart';
 import '../data/incidencias_repository.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
+import '../widgets/logo_uaa.dart';
 import 'rutas.dart';
 import 'perfil_page.dart';
 
@@ -115,7 +116,8 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Inicio'),
+        title: const Row(children: [LogoUaa(alto: 40), SizedBox(width: 12), Text('Inicio')],
+        ),
         actions: [
           const BotonTema(),
           IconButton(

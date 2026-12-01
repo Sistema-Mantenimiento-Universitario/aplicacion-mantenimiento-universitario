@@ -219,6 +219,12 @@ class _DetalleIncidenciaPageState extends State<DetalleIncidenciaPage> {
       appBar: AppBar(
         title: const Text('Detalle de incidencia'),
         actions: [
+          IconButton(
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh),
+            // Desactivado mientras carga o se cancela la incidencia
+            onPressed: _cargando || _cancelando ? null : _cargar,
+          ),
           if (_puedeEditar)
             IconButton(
               tooltip: 'Editar',

@@ -3,9 +3,13 @@ import 'package:flutter/material.dart';
 import '../data/cliente_con_cache.dart';
 import '../data/incidencias_repository.dart';
 import '../models/usuario.dart';
+import '../models/estado_incidencia.dart';
+import '../models/incidencia.dart';
 import '../theme/app_theme.dart';
 import '../widgets/banner_bienvenida.dart';
 import '../widgets/logo_uaa.dart';
+import '../widgets/grafica_estados.dart';
+import '../widgets/incidencias_inicio.dart';
 import 'rutas.dart';
 import 'perfil_page.dart';
 
@@ -28,11 +32,13 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late Future<Map<String, int>> _resumen;
+  late Future<List<Incidencia>> _destacadas;
 
   @override
   void initState() {
     super.initState();
     _resumen = _pedirResumen();
+    _destacadas = _pedirDestacadas();
     // "Reintentar" en el aviso de sin conexión
     solicitudRecarga.addListener(_cargar);
   }
@@ -46,6 +52,7 @@ class _HomePageState extends State<HomePage> {
   void _cargar() {
     setState(() {
       _resumen = _pedirResumen();
+      _destacadas = _pedirDestacadas();
     });
   }
 
@@ -56,6 +63,17 @@ class _HomePageState extends State<HomePage> {
       if (e.sesionExpirada) widget.onCerrarSesion?.call();
       rethrow;
     }
+  }
+
+  // Al usuario le muestra las más recientes y al Operador las pendientes más antiguas
+  Future<List<Incidencia>> _pedirDestacadas() async {
+    final esOperador = widget.usuario.esOperador;
+    final incidencias = await widget.repositorio.obtenerIncidencias(
+      estado: esOperador ? EstadoIncidencia.pendiente : null,
+    );
+    final ordenadas = List.of(incidencias)
+      ..sort((a, b) => a.fechaCreacion.compareTo(b.fechaCreacion));
+    return (esOperador ? ordenadas : ordenadas.reversed).take(4).toList();
   }
 
   void _abrirPerfil() {
@@ -120,11 +138,13 @@ class _HomePageState extends State<HomePage> {
     ];
   }
 
+  // A partir de este ancho la lista y la gráfica van en una columna derecha
+  static const _anchoDosColumnas = 1000.0;
+  // Entre este ancho y el anterior, la lista y la gráfica van lado a lado
+  static const _anchoTablet = 700.0;
+
   @override
   Widget build(BuildContext context) {
-    final titulo = Theme.of(context).textTheme.titleMedium
-        ?.copyWith(fontWeight: FontWeight.bold);
-
     return Scaffold(
       appBar: AppBar(
         title: const Row(
@@ -146,48 +166,138 @@ class _HomePageState extends State<HomePage> {
       ),
       body: RefreshIndicator(
         onRefresh: _refrescar,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            FutureBuilder<Map<String, int>>(
-              future: _resumen,
-              builder: (context, snap) => BannerBienvenida(
-                usuario: widget.usuario,
-                conteo: snap.data,
-                onPresionar: () => _ir(
-                  widget.usuario.esOperador
-                      ? Rutas.adminIncidencias
-                      : Rutas.nuevaIncidencia,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text('Resumen de incidencias', style: titulo),
-            const SizedBox(height: 8),
-            FutureBuilder<Map<String, int>>(
-              future: _resumen,
-              builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) {
-                  return const SizedBox(
-                    height: 140,
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                if (snap.hasError) {
-                  return _ErrorResumen(
-                    mensaje: snap.error.toString(),
-                    onReintentar: _cargar,
-                  );
-                }
-                return _Resumen(conteo: snap.data ?? const {});
-              },
-            ),
-            const SizedBox(height: 24),
-            Text('Accesos', style: titulo),
-            const SizedBox(height: 8),
-            _Accesos(accesos: _accesos, onAbrir: _ir),
-          ],
+        child: LayoutBuilder(
+          builder: (context, limites) {
+            final dosColumnas = limites.maxWidth >= _anchoDosColumnas;
+
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (dosColumnas)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: _principal(context),
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      SizedBox(width: 360, child: _columnaDerecha(context)),
+                    ],
+                  )
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: _principal(context),
+                      ),
+                      const SizedBox(height: 24),
+                      _listaYGrafica(limites.maxWidth),
+
+                    ],
+                  ),
+              ],
+            );
+          },
         ),
+      ),
+    );
+  }
+
+  // Banner, resumen y accesos
+  List<Widget> _principal(BuildContext context) {
+    final titulo = Theme.of(context).textTheme.titleMedium
+        ?.copyWith(fontWeight: FontWeight.bold);
+
+    return [
+      FutureBuilder<Map<String, int>>(
+        future: _resumen,
+        builder: (context, snap) => BannerBienvenida(
+          usuario: widget.usuario,
+          conteo: snap.data,
+          onPresionar: () => _ir(
+            widget.usuario.esOperador
+                ? Rutas.adminIncidencias
+                : Rutas.nuevaIncidencia,
+          ),
+        ),
+      ),
+      const SizedBox(height: 24),
+      Text('Resumen de incidencias', style: titulo),
+      const SizedBox(height: 8),
+      FutureBuilder<Map<String, int>>(
+        future: _resumen,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const SizedBox(
+              height: 140,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (snap.hasError) {
+            return _ErrorResumen(
+              mensaje: snap.error.toString(),
+              onReintentar: _cargar,
+            );
+          }
+          return _Resumen(conteo: snap.data ?? const {});
+        },
+      ),
+      const SizedBox(height: 24),
+      Text('Accesos', style: titulo),
+      const SizedBox(height: 8),
+      _Accesos(accesos: _accesos, onAbrir: _ir),
+    ];
+  }
+
+  Widget _lista() => IncidenciasInicio(
+    titulo: widget.usuario.esOperador
+        ? 'Más antiguas sin atender'
+        : 'Últimas incidencias',
+    incidencias: _destacadas,
+    onAbrir: (incidencia) => _ir(Rutas.detalle(incidencia.id)),
+    onVerTodas: () => _ir(
+      widget.usuario.esOperador ? Rutas.adminIncidencias : Rutas.misIncidencias,
+    ),
+  );
+
+    Widget _grafica() => FutureBuilder<Map<String, int>>(
+    future: _resumen,
+    builder: (context, snap) => GraficaEstados(conteo: snap.data ?? const {}),
+  );
+
+  // En el celular solo va la lista, en tablet cabe también la gráfica
+  Widget _listaYGrafica(double ancho) {
+    if (ancho < _anchoTablet) return _lista();
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: _lista()),
+        const SizedBox(width: 24),
+        Expanded(child: _grafica()),
+      ],
+    );
+  }
+
+  Widget _columnaDerecha(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _lista(),
+          const SizedBox(height: 20),
+          _grafica(),
+        ],
       ),
     );
   }

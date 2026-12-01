@@ -11,7 +11,7 @@ import '../widgets/logo_uaa.dart';
 import '../widgets/grafica_estados.dart';
 import '../widgets/incidencias_inicio.dart';
 import 'rutas.dart';
-import 'perfil_page.dart';
+import '../widgets/menu_principal.dart';
 
 ///  Pantalla principal según el rol.
 class HomePage extends StatefulWidget {
@@ -76,17 +76,6 @@ class _HomePageState extends State<HomePage> {
     return (esOperador ? ordenadas : ordenadas.reversed).take(4).toList();
   }
 
-  void _abrirPerfil() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PerfilPage(
-          usuario: widget.usuario,
-          onCerrarSesion: widget.onCerrarSesion ?? () {},
-        ),
-      ),
-    );
-  }
-
   Future<void> _refrescar() async {
     _cargar();
     try {
@@ -146,24 +135,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Row(
-          children: [LogoUaa(alto: 40), SizedBox(width: 12), Text('Inicio')],
-        ),
-        actions: [
-          const BotonTema(),
-          IconButton(
-            tooltip: 'Actualizar',
-            icon: const Icon(Icons.refresh),
-            onPressed: _cargar,
-          ),
-          IconButton(
-            tooltip: 'Perfil',
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: _abrirPerfil,
-          ),
-        ],
-      ),
+      appBar: _encabezado(context),
       body: RefreshIndicator(
         onRefresh: _refrescar,
         child: LayoutBuilder(
@@ -197,7 +169,6 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(height: 24),
                       _listaYGrafica(limites.maxWidth),
-
                     ],
                   ),
               ],
@@ -205,6 +176,61 @@ class _HomePageState extends State<HomePage> {
           },
         ),
       ),
+    );
+  }
+
+  AppBar _encabezado(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final conMenuLateral =
+        MediaQuery.sizeOf(context).width >= MenuPrincipal.anchoLateral;
+
+    return AppBar(
+      toolbarHeight: conMenuLateral ? 76 : null,
+      title: conMenuLateral
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Inicio',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  'Sistema de mantenimiento universitario',
+                  style: textos.bodySmall,
+                ),
+              ],
+            )
+          : const Row(
+              children: [
+                LogoUaa(alto: 40),
+                SizedBox(width: 12),
+                Text('Inicio'),
+              ],
+            ),
+      actions: [
+        const BotonTema(),
+        IconButton(
+          tooltip: 'Actualizar',
+          icon: const Icon(Icons.refresh),
+          onPressed: _cargar,
+        ),
+        if (conMenuLateral)
+          TextButton.icon(
+            onPressed: () => _ir(Rutas.perfil),
+            icon: CircleAvatar(
+              radius: 18,
+              child: Text(widget.usuario.nombre.characters.first.toUpperCase()),
+            ),
+            label: Text(widget.usuario.nombre),
+          )
+        else
+          IconButton(
+            tooltip: 'Perfil',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => _ir(Rutas.perfil),
+          ),
+        const SizedBox(width: 8),
+      ],
     );
   }
 
@@ -265,7 +291,7 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 
-    Widget _grafica() => FutureBuilder<Map<String, int>>(
+  Widget _grafica() => FutureBuilder<Map<String, int>>(
     future: _resumen,
     builder: (context, snap) => GraficaEstados(conteo: snap.data ?? const {}),
   );
@@ -293,11 +319,7 @@ class _HomePageState extends State<HomePage> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _lista(),
-          const SizedBox(height: 20),
-          _grafica(),
-        ],
+        children: [_lista(), const SizedBox(height: 20), _grafica()],
       ),
     );
   }
@@ -458,9 +480,8 @@ class _Resumen extends StatelessWidget {
         const SizedBox(height: 8),
         LayoutBuilder(
           builder: (context, constraints) {
-            // Una tarjeta por cada ~170 px de ancho:
             // 2 columnas en teléfono y hasta 5 en computadora.
-            final columnas = (constraints.maxWidth / 170)
+            final columnas = (constraints.maxWidth / 145)
                 .floor()
                 .clamp(2, 5)
                 .toInt();

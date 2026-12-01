@@ -66,12 +66,17 @@ aplicacion-mantenimiento-universitario/
 │   │   ├── services/      Reglas de negocio (transiciones de estado)
 │   │   ├── validaciones/  Validación de datos de entrada
 │   │   └── server.js
+│   ├── scripts/           Utilidades (carga de las fotos de demostración)
 │   ├── uploads/           Imágenes subidas (se crea sola, no se sube a Git)
 │   └── .env.example       Plantilla de variables de entorno
 ├── database/
 │   ├── schema.sql         Creación de la base de datos y las tablas
 │   ├── datos_prueba.sql   Usuario y operador de prueba
-│   └── datos_categorias.sql  Categorías de ejemplo
+│   ├── datos_categorias.sql       Categorías de ejemplo
+│   ├── datos_demo.sql             50 incidencias de demostración
+│   ├── datos_demo_evidencias.sql  Ajuste de fecha y autor de las fotos
+│   ├── fotos_demo.json            Relación de incidencia e imágenes
+│   └── fotos_demo/                Imágenes de las incidencias de demostración
 └── docs/
     ├── api.md             Contrato de la API REST
     └── modelo-datos.md    Modelo entidad-relación y diccionario de datos
@@ -85,7 +90,9 @@ aplicacion-mantenimiento-universitario/
 | Node.js | 22 (probado con v22.14.0) |
 | npm | 11 (probado con 11.11.0) |
 | MySQL | 8.0.16 o superior (probado con 8.0.46); las restricciones `CHECK` solo se aplican desde la 8.0.16 |
-| Flutter | **Pendiente:** indicar la versión |
+| Flutter | 3.47 o superior, con `flutter doctor` sin problemas |
+| Android (opcional) | Android SDK, y un celular con depuración USB o un emulador |
+| Windows (opcional) | Visual Studio 2022 con "Desarrollo para el escritorio con C++" |
 
 ## Instalación y ejecución
 
@@ -101,14 +108,30 @@ cd aplicacion-mantenimiento-universitario
 Desde la raíz del repositorio, ejecuta los scripts **en este orden**:
 
 ```bash
-mysql -u root -p -e "source database/schema.sql"
-mysql -u root -p -e "source database/datos_prueba.sql"
-mysql -u root -p -e "source database/datos_categorias.sql"
+mysql -u root -p --default-character-set=utf8mb4 < database/schema.sql
+mysql -u root -p --default-character-set=utf8mb4 mantenimiento_universitario < database/datos_prueba.sql
+mysql -u root -p --default-character-set=utf8mb4 mantenimiento_universitario < database/datos_categorias.sql
 ```
 
-Cada comando pide la contraseña de MySQL. Ejecuta cada script **una sola vez**: repetirlos duplica los datos de prueba.
+Cada comando pide la contraseña de MySQL. Ejecuta cada script **una sola vez**: repetirlos duplica los datos.
 
-> **Windows:** si `mysql` no se reconoce, usa la ruta completa del ejecutable (por ejemplo `& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "source database/schema.sql"` en PowerShell) o agrega la carpeta `bin` de MySQL a la variable de entorno `PATH`.
+> **Los acentos importan.** Las categorías llevan acentos (`Plomería`, `Climatización`) y otras partes del sistema las buscan por su nombre. Hay que cargar los archivos de forma que el texto llegue intacto: redirigiéndolos con `<`, como arriba, o abriéndolos en MySQL Workbench con File > Open SQL Script. **No uses el comando `source` del cliente** (`mysql -e "source archivo.sql"`) en la consola de Windows: reinterpreta el archivo con la página de códigos de la consola y los acentos llegan dañados a la base.
+
+> **Windows:** PowerShell no admite el operador `<`, así que el comando se envuelve en `cmd /c`, y si `mysql` no se reconoce hay que usar la ruta completa del ejecutable o agregar la carpeta `bin` de MySQL a la variable `PATH`:
+>
+> ```powershell
+> cmd /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 < database\schema.sql'
+> ```
+
+Para comprobar que los acentos quedaron bien:
+
+```sql
+SELECT id_categoria, nombre, HEX(nombre) FROM categorias;  -- "í" es C3AD y "ó" es C3B3
+```
+
+### 2.1. Datos de demostración (opcional)
+
+Para trabajar con una base poblada, `database/datos_demo.sql` carga 50 incidencias de ejemplo con su historial y sus fotografías. El procedimiento completo, incluido el script que sube las imágenes por la API, está en [`backend/README.md`](backend/README.md).
 
 ### 3. Configurar y ejecutar el backend
 
@@ -154,16 +177,34 @@ En la consola debe aparecer `Servidor corriendo en http://localhost:3000` y `Con
 
 ### 4. Usuarios de prueba
 
-Solo para desarrollo:
+`database/datos_prueba.sql` crea dos cuentas, una de cada rol:
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Usuario | `usuario@uaa.mx` | `Usuario123` |
-| Operador | `operador@uaa.mx` | `Operador123` |
+| Rol | Correo |
+|---|---|
+| Usuario | `usuario@uaa.mx` |
+| Operador | `operador@uaa.mx` |
+
+Las contraseñas **no se publican en el repositorio**: se piden al equipo. En la base solo se guarda su hash bcrypt.
 
 ### 5. Ejecutar la aplicación Flutter
 
-> **Pendiente:** completar los comandos para instalar dependencias y ejecutar la app en Android, web y Windows, y el archivo donde se configura la URL del backend.
+```bash
+cd frontend
+flutter pub get
+flutter run        # pide elegir el dispositivo: Android, Chrome o Windows
+flutter test       # pruebas automáticas
+```
+
+**Por defecto la app se conecta con el backend desplegado en Railway**, no con el local. La URL se define en `frontend/lib/main.dart` y se cambia al ejecutar, sin tocar el código:
+
+```bash
+flutter run --dart-define=API_URL=http://localhost:3000/api   # backend local
+flutter run --dart-define=API_REAL=false                      # datos simulados, sin backend
+```
+
+En el emulador de Android, `localhost` es el propio emulador, así que el backend de la computadora se alcanza en `http://10.0.2.2:3000/api`.
+
+Para generar las versiones de Android, web y Windows, ver [`frontend/README.md`](frontend/README.md).
 
 ## API REST
 
@@ -193,13 +234,17 @@ La base tiene cinco tablas relacionadas: `usuarios`, `categorias`, `incidencias`
 
 ## Despliegue
 
-> **Pendiente:** se completará al publicar el sistema.
+El sistema está publicado y las tres versiones de la aplicación consultan el mismo backend.
 
 | Componente | Enlace |
 |---|---|
-| Backend (API) | Pendiente |
-| Versión web | Pendiente |
-| APK de Android | Pendiente |
+| Backend (API REST) | https://aplicacion-mantenimiento-universitario-production.up.railway.app/api |
+| Versión web | https://mantenimiento-universitario.vercel.app |
+| APK de Android y versión de Windows | Se generan desde el código, ver [`frontend/README.md`](frontend/README.md) |
+
+El backend y la base de datos MySQL están en [Railway](https://railway.com), con un volumen para que las imágenes de las evidencias no se pierdan al volver a desplegar. La versión web se publica en Vercel como sitio estático. Los detalles del despliegue y de las variables de entorno del servidor están en [`backend/README.md`](backend/README.md).
+
+Para comprobar que la API responde: [`/api/prueba/db`](https://aplicacion-mantenimiento-universitario-production.up.railway.app/api/prueba/db) contesta `"ok": true` con el nombre de la base de datos.
 
 ## Flujo de trabajo en GitHub
 

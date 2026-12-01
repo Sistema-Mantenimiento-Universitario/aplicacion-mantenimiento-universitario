@@ -92,6 +92,9 @@ class _HomePageState extends State<HomePage> {
           titulo: 'Administración de incidencias',
           subtitulo: 'Revisa, asigna y cambia el estado de las incidencias',
           ruta: Rutas.adminIncidencias,
+          color: AppColors.lilaClaro,
+          sobreColor: AppColors.blanco,
+          borde: AppColors.morado,
         ),
       ];
     }
@@ -101,19 +104,26 @@ class _HomePageState extends State<HomePage> {
         titulo: 'Nueva incidencia',
         subtitulo: 'Reporta un problema',
         ruta: Rutas.nuevaIncidencia,
+        color: AppColors.lilaClaro,
+        sobreColor: AppColors.moradoOscuro,
+        borde: AppColors.morado,
       ),
       _Acceso(
         icono: Icons.list_alt_outlined,
         titulo: 'Mis incidencias',
         subtitulo: 'Consulta el estado de tus reportes',
         ruta: Rutas.misIncidencias,
+        color: AppColors.amarilloClaro,
+        sobreColor: AppColors.texto,
+        borde: AppColors.amarillo,
       ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final titulo = Theme.of(context).textTheme.titleMedium
+        ?.copyWith(fontWeight: FontWeight.bold);
 
     return Scaffold(
       appBar: AppBar(
@@ -152,7 +162,7 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             const SizedBox(height: 24),
-            Text('Resumen de incidencias', style: theme.textTheme.titleMedium),
+            Text('Resumen de incidencias', style: titulo),
             const SizedBox(height: 8),
             FutureBuilder<Map<String, int>>(
               future: _resumen,
@@ -173,22 +183,9 @@ class _HomePageState extends State<HomePage> {
               },
             ),
             const SizedBox(height: 24),
-            Text('Accesos', style: theme.textTheme.titleMedium),
+            Text('Accesos', style: titulo),
             const SizedBox(height: 8),
-            for (final acceso in _accesos)
-              Card(
-                child: ListTile(
-                  leading: Icon(
-                    acceso.icono,
-                    color: theme.colorScheme.primary,
-                    size: 32,
-                  ),
-                  title: Text(acceso.titulo),
-                  subtitle: Text(acceso.subtitulo),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _ir(acceso.ruta),
-                ),
-              ),
+            _Accesos(accesos: _accesos, onAbrir: _ir),
           ],
         ),
       ),
@@ -206,11 +203,120 @@ class _Acceso {
     required this.titulo,
     required this.subtitulo,
     required this.ruta,
+    required this.color,
+    required this.sobreColor,
+    required this.borde,
   });
   final IconData icono;
   final String titulo;
   final String subtitulo;
   final String ruta;
+
+  final Color color;
+  final Color sobreColor;
+  final Color borde;
+}
+
+class _Accesos extends StatelessWidget {
+  const _Accesos({required this.accesos, required this.onAbrir});
+
+  final List<_Acceso> accesos;
+  final ValueChanged<String> onAbrir;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, limites) {
+        // Si las tarjetas quedan angostas, solo muestran ícono y título
+        final compacto = limites.maxWidth / accesos.length < 360;
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, acceso) in accesos.indexed) ...[
+                if (i > 0) const SizedBox(width: 12),
+                Expanded(
+                  child: _TarjetaAcceso(
+                    acceso: acceso,
+                    compacto: compacto,
+                    onTap: () => onAbrir(acceso.ruta),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TarjetaAcceso extends StatelessWidget {
+  const _TarjetaAcceso({
+    required this.acceso,
+    required this.compacto,
+    required this.onTap,
+  });
+
+  final _Acceso acceso;
+  final bool compacto;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: acceso.borde, width: 2),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(compacto ? 12 : 20),
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(compacto ? 8 : 12),
+                decoration: BoxDecoration(
+                  color: acceso.color,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  acceso.icono,
+                  color: acceso.sobreColor,
+                  size: compacto ? 22 : 30,
+                ),
+              ),
+              SizedBox(width: compacto ? 10 : 16),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      acceso.titulo,
+                      style: (compacto ? textos.titleSmall : textos.titleMedium)
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    if (!compacto) ...[
+                      const SizedBox(height: 4),
+                      Text(acceso.subtitulo, style: textos.bodyMedium),
+                    ],
+                  ],
+                ),
+              ),
+              if (!compacto) const Icon(Icons.arrow_forward),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Resumen extends StatelessWidget {

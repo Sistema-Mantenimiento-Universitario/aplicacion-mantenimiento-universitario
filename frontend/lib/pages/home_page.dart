@@ -4,6 +4,7 @@ import '../data/cliente_con_cache.dart';
 import '../data/incidencias_repository.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
+import '../widgets/banner_bienvenida.dart';
 import '../widgets/logo_uaa.dart';
 import 'rutas.dart';
 import 'perfil_page.dart';
@@ -116,7 +117,8 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Row(children: [LogoUaa(alto: 40), SizedBox(width: 12), Text('Inicio')],
+        title: const Row(
+          children: [LogoUaa(alto: 40), SizedBox(width: 12), Text('Inicio')],
         ),
         actions: [
           const BotonTema(),
@@ -137,7 +139,18 @@ class _HomePageState extends State<HomePage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _Saludo(usuario: widget.usuario),
+            FutureBuilder<Map<String, int>>(
+              future: _resumen,
+              builder: (context, snap) => BannerBienvenida(
+                usuario: widget.usuario,
+                conteo: snap.data,
+                onPresionar: () => _ir(
+                  widget.usuario.esOperador
+                      ? Rutas.adminIncidencias
+                      : Rutas.nuevaIncidencia,
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
             Text('Resumen de incidencias', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
@@ -198,47 +211,6 @@ class _Acceso {
   final String titulo;
   final String subtitulo;
   final String ruta;
-}
-
-class _Saludo extends StatelessWidget {
-  const _Saludo({required this.usuario});
-  final Usuario usuario;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 24,
-          child: Text(
-            usuario.nombre.isNotEmpty ? usuario.nombre[0].toUpperCase() : '?',
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Hola, ${usuario.nombre}',
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 4),
-              Chip(
-                label: Text(usuario.rol.etiqueta),
-                avatar: Icon(
-                  usuario.esOperador ? Icons.support_agent : Icons.person,
-                  size: 18,
-                ),
-                visualDensity: VisualDensity.compact,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _Resumen extends StatelessWidget {

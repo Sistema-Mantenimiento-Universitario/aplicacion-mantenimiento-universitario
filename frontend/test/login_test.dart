@@ -106,7 +106,7 @@ void main() {
       await _abrirApp(tester);
       await _iniciarSesion(tester, 'ana@correo.com', 'Ana12345');
 
-      expect(find.text('Hola, Ana López'), findsOneWidget);
+      expect(find.text('¡Hola, Ana!'), findsOneWidget);
       expect(find.text('Mis incidencias'), findsOneWidget);
 
       final prefs = await SharedPreferences.getInstance();
@@ -133,7 +133,7 @@ void main() {
     await _abrirApp(tester);
 
     expect(find.text('Entrar'), findsNothing);
-    expect(find.text('Hola, Luis Pérez'), findsOneWidget);
+    expect(find.text('¡Hola, Luis!'), findsOneWidget);
     expect(find.text('Administración de incidencias'), findsOneWidget);
   });
 
@@ -162,7 +162,7 @@ void main() {
   ) async {
     await _abrirApp(tester);
     await _iniciarSesion(tester, 'luis@correo.com', 'Luis12345');
-    expect(find.text('Hola, Luis Pérez'), findsOneWidget);
+    expect(find.text('¡Hola, Luis!'), findsOneWidget);
 
     // El botón de cerrar sesión está en el perfil
     await tester.tap(find.byTooltip('Perfil'));

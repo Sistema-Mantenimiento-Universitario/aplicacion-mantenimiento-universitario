@@ -6,14 +6,14 @@ import '../data/incidencias_repository.dart' show ApiException;
 import '../theme/app_theme.dart';
 import '../widgets/logo_uaa.dart';
 
-///   Pantalla de inicio de sesión.
+// Pantalla de inicio de sesión
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.onIniciarSesion});
 
-  /// Hace el login. Debe lanzar [ApiException] si falla.
+  // Hace el login y debe lanzar excepción si falla
   final Future<void> Function(String correo, String password) onIniciarSesion;
 
-  /// Reglas de docs/api.md → Límites y validaciones de campos.
+  // Límites y validaciones de campos
   static String? validarCorreo(String? valor) {
     final correo = (valor ?? '').trim();
     if (correo.isEmpty) return 'Escribe tu correo';
@@ -172,13 +172,10 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  // A partir de este ancho la tarjeta es horizontal
-  static const _anchoWeb = 720.0;
-
-  // La imagen del logo mide 588 x 768, las letras están en la parte de abajo
+  static const _anchoWeb = 720.0; // A partir de este ancho la tarjeta es horizontal
   static const _altoLogo = 150.0;
 
-  // Izquierda: las figuras con el logo y el título. Derecha: el formulario
+  // Izquierda: Las figuras con el logo y el título. Derecha: El formulario
   Widget _tarjetaAncha(ThemeData theme, bool oscuro) {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 480),
@@ -228,14 +225,11 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  // enPanel: Sobre el panel morado de las figuras, con letras blancas
   Widget _encabezado(ThemeData theme, bool oscuro, {bool enPanel = false}) {
     final claro = oscuro || enPanel;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Solo las letras "uaa" de la parte de abajo del logo, con una
-        // franja lila en la "u"
         ClipRect(
           child: Align(
             alignment: Alignment.bottomCenter,
@@ -381,7 +375,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-// Círculo con el ícono que sobresale arriba de la tarjeta
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.oscuro});
 
@@ -463,9 +456,6 @@ class _FondoFranjas extends CustomPainter {
   Color get _crema =>
       oscuro ? const Color(0xFF55545C) : const Color(0xFFF8E2A6);
 
-  // Cada forma con su color y sus esquinas en proporción (0 a 1) a un
-  // recuadro con la forma de la imagen de referencia. Se pintan en orden,
-  // cada una encima de la anterior
   List<(Color, List<Offset>)> get _arriba => [
     (
       _medio,

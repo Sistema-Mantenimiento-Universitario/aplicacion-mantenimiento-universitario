@@ -93,7 +93,7 @@ BEGIN
 
     IF HEX('á') <> 'C3A1' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT =
-            'El archivo se esta cargando con la codificacion equivocada y los acentos llegan danados. Cargalo como indica el encabezado del archivo.';
+            'Codificacion incorrecta: los acentos llegan danados. Cargalo con Workbench o redirigiendo el archivo. Ver el encabezado.';
     END IF;
 
     SELECT COUNT(*) INTO v_encontradas

@@ -36,7 +36,7 @@ BEGIN
     -- con otra codificación (pasa al usar source en la consola de Windows), 'á' deja de ser C3A1.
     IF HEX('á') <> 'C3A1' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT =
-            'El archivo se esta cargando con la codificacion equivocada y los acentos llegan danados. Cargalo como indica el encabezado del archivo (Workbench, o redirigiendo el archivo con < y --default-character-set=utf8mb4).';
+            'Codificacion incorrecta: los acentos llegan danados. Cargalo con Workbench o redirigiendo el archivo. Ver el encabezado.';
     END IF;
 
     IF (SELECT COUNT(*) FROM categorias
@@ -44,7 +44,7 @@ BEGIN
            OR nombre LIKE 'Mobiliario%'   OR nombre LIKE 'Climatizaci%'
            OR nombre LIKE 'Limpieza%'     OR nombre LIKE 'Otros%') <> 6 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT =
-            'No se encontraron las 6 categorias esperadas: faltan o hay duplicadas. Ejecuta database/datos_categorias.sql y revisa la tabla categorias.';
+            'Faltan categorias o hay duplicadas. Ejecuta database/datos_categorias.sql y revisa la tabla categorias.';
     END IF;
 
     IF (SELECT COUNT(*) FROM usuarios

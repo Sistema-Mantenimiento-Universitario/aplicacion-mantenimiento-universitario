@@ -10,6 +10,7 @@ import '../models/incidencia.dart';
 import '../models/transiciones_estado.dart';
 import '../models/usuario.dart';
 import '../services/servicio_agitado.dart';
+import '../widgets/chip_filtro.dart';
 import '../widgets/estado_chip.dart';
 import 'rutas.dart';
 
@@ -319,16 +320,17 @@ class _PanelOperadorPageState extends State<PanelOperadorPage> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        ChoiceChip(
-          label: Text('Todas  $total'),
-          selected: _filtro == null,
-          onSelected: (_) => setState(() => _filtro = null),
+        ChipFiltro(
+          texto: 'Todas  $total',
+          elegido: _filtro == null,
+          onTap: () => setState(() => _filtro = null),
         ),
         for (final estado in _orden)
-          ChoiceChip(
-            label: Text('${estado.etiqueta}  ${_dePorEstado(estado).length}'),
-            selected: _filtro == estado,
-            onSelected: (_) => setState(() => _filtro = estado),
+          ChipFiltro(
+            texto: '${estado.etiqueta}  ${_dePorEstado(estado).length}',
+            estilo: estiloEstado(context, estado),
+            elegido: _filtro == estado,
+            onTap: () => setState(() => _filtro = estado),
           ),
       ],
     );

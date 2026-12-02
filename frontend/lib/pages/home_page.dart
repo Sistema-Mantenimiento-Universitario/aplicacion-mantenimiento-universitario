@@ -526,20 +526,15 @@ class _TarjetaEstado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final oscuro = theme.brightness == Brightness.dark;
-    // En modo oscuro se usa un tinte del color de acento sobre la superficie.
-    final fondo = oscuro
-        ? Color.alphaBlend(
-            info.acento.withValues(alpha: 0.18),
-            AppColors.superficieOscura,
-          )
-        : info.fondo;
     return Card(
       margin: EdgeInsets.zero,
-      color: fondo,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: info.acento),
+        side: BorderSide(
+          color: theme.brightness == Brightness.dark
+              ? AppColors.bordeOscuro
+              : AppColors.gris,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -606,7 +601,6 @@ class _InfoEstado {
   const _InfoEstado({
     required this.etiqueta,
     required this.icono,
-    required this.fondo,
     required this.acento,
     required this.sobreAcento,
     required this.orden,
@@ -614,7 +608,6 @@ class _InfoEstado {
 
   final String etiqueta;
   final IconData icono;
-  final Color fondo;
   final Color acento;
   final Color sobreAcento;
   final int orden;
@@ -625,8 +618,7 @@ class _InfoEstado {
         return const _InfoEstado(
           etiqueta: 'Pendientes',
           icono: Icons.schedule,
-          fondo: AppColors.amarilloClaro,
-          acento: AppColors.amarillo,
+          acento: AppColors.naranja,
           sobreAcento: AppColors.texto,
           orden: 0,
         );
@@ -634,7 +626,6 @@ class _InfoEstado {
         return const _InfoEstado(
           etiqueta: 'Asignadas',
           icono: Icons.assignment_ind_outlined,
-          fondo: AppColors.lilaSuave,
           acento: AppColors.morado,
           sobreAcento: AppColors.blanco,
           orden: 1,
@@ -643,7 +634,6 @@ class _InfoEstado {
         return const _InfoEstado(
           etiqueta: 'En proceso',
           icono: Icons.build_outlined,
-          fondo: AppColors.blanco,
           acento: AppColors.amarillo,
           sobreAcento: AppColors.texto,
           orden: 2,
@@ -652,7 +642,6 @@ class _InfoEstado {
         return const _InfoEstado(
           etiqueta: 'Finalizadas',
           icono: Icons.check,
-          fondo: AppColors.verdeClaro,
           acento: AppColors.verde,
           sobreAcento: AppColors.texto,
           orden: 3,
@@ -661,7 +650,6 @@ class _InfoEstado {
         return const _InfoEstado(
           etiqueta: 'Canceladas',
           icono: Icons.block,
-          fondo: AppColors.grisClaro,
           acento: AppColors.gris,
           sobreAcento: AppColors.texto,
           orden: 4,
@@ -673,7 +661,6 @@ class _InfoEstado {
               ? 'Sin estado'
               : texto[0].toUpperCase() + texto.substring(1),
           icono: Icons.label_outline,
-          fondo: AppColors.blanco,
           acento: AppColors.lilaClaro,
           sobreAcento: AppColors.texto,
           orden: 99,

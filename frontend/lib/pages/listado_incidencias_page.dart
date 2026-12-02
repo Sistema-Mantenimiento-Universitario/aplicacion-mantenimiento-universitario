@@ -11,6 +11,7 @@ import '../models/incidencia.dart';
 import '../services/servicio_agitado.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
+import '../widgets/chip_filtro.dart';
 import '../widgets/estado_chip.dart';
 import 'rutas.dart';
 
@@ -594,28 +595,11 @@ class _SeccionFiltro<T> extends StatelessWidget {
 
   // Chip de la hoja del celular
   Widget _chip(BuildContext context, T valor, String texto) {
-    final colores = Theme.of(context).colorScheme;
-    final elegido = valor == seleccionado;
-    final e = estilo?.call(valor);
-
-    final fondo = e?.fondo ?? colores.surface;
-    final borde = e?.borde ?? colores.outline;
-    final colorTexto = e?.texto ?? colores.onSurface;
-
-    return ChoiceChip(
-      avatar: e == null ? null : Icon(e.icono, size: 16, color: colorTexto),
-      label: Text(texto),
-      labelStyle: TextStyle(
-        color: colorTexto,
-        fontWeight: elegido ? FontWeight.bold : null,
-      ),
-      backgroundColor: fondo,
-      // Elegido: el mismo color, un poco más intenso.
-      selectedColor: Color.alphaBlend(borde.withValues(alpha: 0.35), fondo),
-      showCheckmark: false,
-      side: BorderSide(color: borde, width: elegido ? 2 : 1),
-      selected: elegido,
-      onSelected: (_) => _tocar(valor),
+    return ChipFiltro(
+      texto: texto,
+      estilo: estilo?.call(valor),
+      elegido: valor == seleccionado,
+      onTap: () => _tocar(valor),
     );
   }
 

@@ -10,7 +10,9 @@ class AppColors {
   static const morado = Color(0xFF5F45A8);
   static const moradoOscuro = Color(0xFF4B348C);
 
-  // Estados finalizada y cancelada
+  // Estados pendiente, finalizada y cancelada
+  static const naranjaClaro = Color(0xFFFDE8D7);
+  static const naranja = Color(0xFFF4A261);
   static const verdeClaro = Color(0xFFE2F3E6);
   static const verde = Color(0xFF8CCB9F);
   static const grisClaro = Color(0xFFF0F0F3);

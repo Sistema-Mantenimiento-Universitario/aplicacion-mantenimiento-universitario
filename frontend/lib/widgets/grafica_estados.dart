@@ -12,9 +12,9 @@ class GraficaEstados extends StatelessWidget {
   final Map<String, int> conteo;
 
   static Color _color(EstadoIncidencia estado) => switch (estado) {
-    EstadoIncidencia.pendiente => AppColors.amarillo,
+    EstadoIncidencia.pendiente => AppColors.naranja,
     EstadoIncidencia.asignada => AppColors.morado,
-    EstadoIncidencia.enProceso => const Color(0xFFF5DF9B),
+    EstadoIncidencia.enProceso => AppColors.amarillo,
     EstadoIncidencia.finalizada => AppColors.verde,
     EstadoIncidencia.cancelada => AppColors.gris,
   };

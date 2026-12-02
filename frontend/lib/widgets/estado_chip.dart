@@ -65,8 +65,8 @@ class EstadoChip extends StatelessWidget {
       switch (estado) {
         EstadoIncidencia.pendiente => (
           Icons.schedule,
-          AppColors.amarilloClaro,
-          AppColors.amarillo,
+          AppColors.naranjaClaro,
+          AppColors.naranja,
         ),
         EstadoIncidencia.asignada => (
           Icons.assignment_ind_outlined,

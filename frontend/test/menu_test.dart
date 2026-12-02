@@ -78,8 +78,8 @@ void main() {
     await _abrir(tester, persona: _ana);
 
     expect(_enMenu('Inicio'), findsOneWidget);
-    expect(_enMenu('Nueva incidencia'), findsOneWidget);
-    expect(_enMenu('Mis incidencias'), findsOneWidget);
+    expect(_enMenu('Nueva'), findsOneWidget);
+    expect(_enMenu('Incidencias'), findsOneWidget);
     expect(_enMenu('Perfil'), findsOneWidget);
     expect(_enMenu('Administrar'), findsNothing);
   });
@@ -88,17 +88,17 @@ void main() {
     await _abrir(tester, persona: _luis);
 
     expect(_enMenu('Administrar'), findsOneWidget);
-    expect(_enMenu('Nueva incidencia'), findsNothing);
-    expect(_enMenu('Mis incidencias'), findsNothing);
+    expect(_enMenu('Nueva'), findsNothing);
+    expect(_enMenu('Incidencias'), findsNothing);
   });
 
   testWidgets('Cambia de pantalla y regresa al inicio', (tester) async {
     await _abrir(tester, persona: _ana);
 
-    await _tocar(tester, 'Mis incidencias');
+    await _tocar(tester, 'Incidencias');
     expect(find.byType(ListadoIncidenciasPage), findsOneWidget);
 
-    await _tocar(tester, 'Nueva incidencia');
+    await _tocar(tester, 'Nueva');
     expect(find.byType(FormularioIncidenciaPage), findsOneWidget);
 
     await _tocar(tester, 'Perfil');
@@ -114,8 +114,8 @@ void main() {
   ) async {
     await _abrir(tester, persona: _ana);
 
-    await _tocar(tester, 'Mis incidencias');
-    await _tocar(tester, 'Nueva incidencia');
+    await _tocar(tester, 'Incidencias');
+    await _tocar(tester, 'Nueva');
     await tester.pageBack();
     await tester.pumpAndSettle();
 
@@ -135,7 +135,7 @@ void main() {
     tester,
   ) async {
     await _abrir(tester, persona: _ana);
-    await _tocar(tester, 'Mis incidencias');
+    await _tocar(tester, 'Incidencias');
 
     await tester.tap(find.text('Lámpara fundida en el pasillo').last);
     await tester.pumpAndSettle();
@@ -193,7 +193,7 @@ void main() {
 
       expect(enBarra('Inicio'), findsOneWidget);
       expect(enBarra('Nueva'), findsOneWidget);
-      expect(enBarra('Mis incidencias'), findsOneWidget);
+      expect(enBarra('Incidencias'), findsOneWidget);
       expect(enBarra('Perfil'), findsOneWidget);
       expect(enBarra('Administrar'), findsNothing);
     });
@@ -203,13 +203,13 @@ void main() {
 
       expect(enBarra('Administrar'), findsOneWidget);
       expect(enBarra('Nueva'), findsNothing);
-      expect(enBarra('Mis incidencias'), findsNothing);
+      expect(enBarra('Incidencias'), findsNothing);
     });
 
     testWidgets('Cambia de pantalla y regresa al inicio', (tester) async {
       await _abrir(tester, persona: _ana, ancho: 420);
 
-      await tocar(tester, 'Mis incidencias');
+      await tocar(tester, 'Incidencias');
       expect(find.byType(ListadoIncidenciasPage), findsOneWidget);
 
       await tocar(tester, 'Nueva');

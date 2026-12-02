@@ -68,7 +68,7 @@ class MenuLateral extends StatelessWidget {
       tween: Tween(end: indice.toDouble()),
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeInOut,
-      builder: (context, posicion, menu) => CustomPaint(
+      builder: (context, posicion, _) => CustomPaint(
         painter: indice < 0
             ? null
             : _Marca(
@@ -76,30 +76,32 @@ class MenuLateral extends StatelessWidget {
                 alto: _altoOpcion,
                 color: fondo,
               ),
-        child: menu,
-      ),
-      child: Column(
-        children: [
-          const SizedBox(
-            height: _altoLogo,
-            child: Center(child: LogoUaa(alto: 72, color: AppColors.blanco)),
-          ),
-          for (final (i, opcion) in opciones.indexed)
-            _Opcion(
-              icono: opcion.icono,
-              titulo: opcion.titulo,
-              elegida: i == indice,
-              onTap: () => onIr(opcion.ruta),
+        child: Column(
+          children: [
+            const SizedBox(
+              height: _altoLogo,
+              child: Center(child: LogoUaa(alto: 72, color: AppColors.blanco)),
             ),
-          const Spacer(),
-          _Opcion(
-            icono: Icons.logout,
-            titulo: 'Cerrar sesión',
-            elegida: false,
-            onTap: onCerrarSesion,
-          ),
-          const SizedBox(height: 16),
-        ],
+            for (final (i, opcion) in opciones.indexed)
+              _Opcion(
+                icono: opcion.icono,
+                titulo: opcion.titulo,
+                elegida: i == indice,
+                // 1 si la marca está encima, 0 si está lejos
+                cercania: indice < 0 ? 0 : max(0, 1 - (i - posicion).abs()),
+                onTap: () => onIr(opcion.ruta),
+              ),
+            const Spacer(),
+            _Opcion(
+              icono: Icons.logout,
+              titulo: 'Cerrar sesión',
+              elegida: false,
+              cercania: 0,
+              onTap: onCerrarSesion,
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }
@@ -111,18 +113,22 @@ class _Opcion extends StatelessWidget {
     required this.titulo,
     required this.elegida,
     required this.onTap,
+    required this.cercania,
   });
 
   final IconData icono;
   final String titulo;
   final bool elegida;
   final VoidCallback onTap;
+  final double cercania;
 
   @override
   Widget build(BuildContext context) {
-    final color = elegida
-        ? Theme.of(context).colorScheme.primary
-        : AppColors.blanco;
+    final color = Color.lerp(
+      AppColors.blanco,
+      Theme.of(context).colorScheme.primary,
+      cercania,
+    );
 
     return Semantics(
       button: true,

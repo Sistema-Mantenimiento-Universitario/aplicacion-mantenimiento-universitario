@@ -9,13 +9,11 @@ import 'menu_lateral.dart';
 import 'menu_inferior.dart';
 
 class OpcionMenu {
-  const OpcionMenu(this.icono, this.titulo, this.ruta, {String? tituloCorto})
-    : tituloCorto = tituloCorto ?? titulo;
+  const OpcionMenu(this.icono, this.titulo, this.ruta);
 
   final IconData icono;
   final String titulo;
   final String ruta;
-  final String tituloCorto;
 
   // Cada rol ve solo sus opciones. El permiso real lo valida el backend
   static List<OpcionMenu> de(Usuario usuario) => [
@@ -29,18 +27,36 @@ class OpcionMenu {
     if (!usuario.esOperador)
       const OpcionMenu(
         Icons.add_circle_outline,
-        'Nueva incidencia',
+        'Nueva',
         Rutas.nuevaIncidencia,
-        tituloCorto: 'Nueva',
       ),
     if (!usuario.esOperador)
       const OpcionMenu(
         Icons.list_alt_outlined,
-        'Mis incidencias',
+        'Incidencias',
         Rutas.misIncidencias,
       ),
     const OpcionMenu(Icons.person_outline, 'Perfil', Rutas.perfil),
   ];
+}
+
+// Las pantallas del menú se abren y se cierran sin animación
+class RutaMenu extends MaterialPageRoute<Object?> {
+  RutaMenu({required super.builder, super.settings});
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }
 
 // Avisa qué pantalla está abierta, para marcarla en el menú

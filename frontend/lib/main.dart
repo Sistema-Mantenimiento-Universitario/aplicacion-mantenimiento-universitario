@@ -146,8 +146,7 @@ class _MyAppState extends State<MyApp> {
     servicioAgitado: widget.servicioAgitado,
   );
   // Si la ruta recibe una Incidencia se abre en modo edición
-  Widget _formulario(BuildContext context) {
-    final argumento = ModalRoute.of(context)?.settings.arguments;
+  Widget _formulario(Object? argumento) {
     return _conSesion(
       (usuario) => FormularioIncidenciaPage(
         usuario: usuario,
@@ -156,6 +155,19 @@ class _MyAppState extends State<MyApp> {
         onSesionExpirada: _sesion.cerrarSesion,
       ),
     );
+  }
+
+  // Pantallas que se abren desde el menú. Las demás rutas null
+  Route<Object?>? _rutaMenu(RouteSettings settings) {
+    final Widget? pantalla = switch (settings.name) {
+      Rutas.nuevaIncidencia => _formulario(settings.arguments),
+      Rutas.misIncidencias => _listado(),
+      Rutas.adminIncidencias => _panelOperador(),
+      Rutas.perfil => _perfil(),
+      _ => null,
+    };
+    if (pantalla == null) return null;
+    return RutaMenu(settings: settings, builder: (_) => pantalla);
   }
 
   // Detalle y edición llevan el id en la URL (?id=5), así sobreviven
@@ -246,14 +258,8 @@ class _MyAppState extends State<MyApp> {
           listenable: _sesion,
           builder: (context, _) => _pantallaInicial(),
         ),
-        routes: {
-          // Sustituye estas pantallas provisionales por las reales:
-          Rutas.nuevaIncidencia: _formulario,
-          Rutas.misIncidencias: (_) => _listado(),
-          Rutas.adminIncidencias: (_) => _panelOperador(),
-          Rutas.perfil: (_) => _perfil(),
-        },
-        onGenerateRoute: _rutaConId,
+        onGenerateRoute: (settings) =>
+          _rutaMenu(settings) ?? _rutaConId(settings),
       ),
     );
   }

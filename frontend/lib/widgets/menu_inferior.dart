@@ -100,7 +100,7 @@ class _Opcion extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  opcion.tituloCorto,
+                  opcion.titulo,
                   textScaler: MediaQuery.textScalerOf(context)
                       .clamp(maxScaleFactor: 1.2),
                   style: TextStyle(

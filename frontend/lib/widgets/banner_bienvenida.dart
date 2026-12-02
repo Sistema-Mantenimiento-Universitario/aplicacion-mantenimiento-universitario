@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
 
-// Saludo de la pantalla principal, con el mensaje y el botón de cada rol
+// Saludo de la pantalla principal con el mensaje y el botón de cada rol
 class BannerBienvenida extends StatelessWidget {
   const BannerBienvenida({
     super.key,
@@ -19,12 +19,10 @@ class BannerBienvenida extends StatelessWidget {
 
   final VoidCallback onPresionar;
 
-  // A partir de este ancho la ilustración cabe completa junto al texto
   static const _anchoAmplio = 640.0;
 
-  // El mismo color de fondo de las ilustraciones, para que no se note el borde.
-  // Es claro en los dos modos, por eso los textos usan colores fijos
-  static const _fondo = Color(0xFFFEF0CB);
+  static const _fondoClaro = Color(0xFFFCF3D4);
+  static const _fondoOscuro = Color(0xFF28223C);
 
   String get _mensaje {
     final datos = conteo;
@@ -51,25 +49,32 @@ class BannerBienvenida extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, limites) {
         final amplio = limites.maxWidth >= _anchoAmplio;
+        final oscuro = Theme.of(context).brightness == Brightness.dark;
 
         return Container(
           width: double.infinity,
           constraints: BoxConstraints(minHeight: amplio ? 220 : 200),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: _fondo,
+            color: oscuro ? _fondoOscuro : _fondoClaro,
             borderRadius: BorderRadius.circular(amplio ? 36 : 24),
           ),
+          foregroundDecoration: oscuro
+              ? BoxDecoration(
+                  border: Border.all(color: AppColors.bordeOscuro),
+                  borderRadius: BorderRadius.circular(amplio ? 36 : 24),
+                )
+              : null,
           child: Stack(
             children: [
               Positioned(
-                right: amplio ? 0 : -56,
+                right: amplio ? 0 : -20,
                 bottom: 0,
                 child: Image.asset(
-                  usuario.esOperador
-                      ? 'assets/images/bienvenida_operador.png'
-                      : 'assets/images/bienvenida_usuario.png',
-                  height: amplio ? 220 : 116,
+                  oscuro
+                      ? 'assets/images/bienvenida_oscuro.jpg'
+                      : 'assets/images/bienvenida_claro.jpg',
+                  height: amplio ? 220 : 150,
                   filterQuality: FilterQuality.medium,
                   excludeFromSemantics: true,
                 ),
@@ -78,11 +83,10 @@ class BannerBienvenida extends StatelessWidget {
                 padding: EdgeInsets.all(amplio ? 28 : 20),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: amplio
-                        ? limites.maxWidth * 0.45
-                        : double.infinity,
+                    // En celular el texto deja libre el lugar de la mascota
+                    maxWidth: limites.maxWidth * (amplio ? 0.45 : 0.65),
                   ),
-                  child: _texto(context),
+                  child: _texto(context, oscuro),
                 ),
               ),
             ],
@@ -92,7 +96,7 @@ class BannerBienvenida extends StatelessWidget {
     );
   }
 
-  Widget _texto(BuildContext context) {
+  Widget _texto(BuildContext context, bool oscuro) {
     final textos = Theme.of(context).textTheme;
 
     return Column(
@@ -107,7 +111,7 @@ class BannerBienvenida extends StatelessWidget {
               '¡Hola, ${usuario.nombre.split(' ').first}!',
               style: textos.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: AppColors.moradoOscuro,
+                color: oscuro ? AppColors.blanco : AppColors.moradoOscuro,
               ),
             ),
             _EtiquetaRol(usuario: usuario),
@@ -116,7 +120,9 @@ class BannerBienvenida extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           _mensaje,
-          style: textos.bodyLarge?.copyWith(color: AppColors.texto),
+          style: textos.bodyLarge?.copyWith(
+            color: oscuro ? AppColors.lilaClaro : AppColors.texto,
+          ),
         ),
         const SizedBox(height: 14),
         FilledButton.icon(

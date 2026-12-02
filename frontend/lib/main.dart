@@ -17,10 +17,12 @@ import 'pages/home_page.dart';
 import 'pages/listado_incidencias_page.dart';
 import 'pages/login_page.dart';
 import 'pages/panel_operador_page.dart';
+import 'pages/perfil_page.dart';
 import 'pages/rutas.dart';
 import 'services/servicio_agitado.dart';
 import 'theme/app_theme.dart';
 import 'widgets/aviso_conexion.dart';
+import 'widgets/menu_principal.dart';
 
 // URL base de la API (docs/api.md). Incluye el prefijo /api.
 // Para usar un backend local: --dart-define=API_URL=http://localhost:3000/api
@@ -66,6 +68,8 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   late final SesionController _sesion;
+  final _navegador = GlobalKey<NavigatorState>();
+  final _observador = ObservadorRuta();
 
   @override
   void initState() {
@@ -127,8 +131,13 @@ class _MyAppState extends State<MyApp> {
             servicioAgitado: widget.servicioAgitado,
           ),
   );
-  // Panel del operador (F10)
+  // Panel del operador
   Widget _panelOperador() => _conSesion(_panelDe);
+
+  Widget _perfil() => _conSesion(
+    (usuario) =>
+        PerfilPage(usuario: usuario, onCerrarSesion: _sesion.cerrarSesion),
+  );
 
   Widget _panelDe(Usuario usuario) => PanelOperadorPage(
     usuario: usuario,
@@ -137,8 +146,7 @@ class _MyAppState extends State<MyApp> {
     servicioAgitado: widget.servicioAgitado,
   );
   // Si la ruta recibe una Incidencia se abre en modo edición
-  Widget _formulario(BuildContext context) {
-    final argumento = ModalRoute.of(context)?.settings.arguments;
+  Widget _formulario(Object? argumento) {
     return _conSesion(
       (usuario) => FormularioIncidenciaPage(
         usuario: usuario,
@@ -147,6 +155,19 @@ class _MyAppState extends State<MyApp> {
         onSesionExpirada: _sesion.cerrarSesion,
       ),
     );
+  }
+
+  // Pantallas que se abren desde el menú. Las demás rutas null
+  Route<Object?>? _rutaMenu(RouteSettings settings) {
+    final Widget? pantalla = switch (settings.name) {
+      Rutas.nuevaIncidencia => _formulario(settings.arguments),
+      Rutas.misIncidencias => _listado(),
+      Rutas.adminIncidencias => _panelOperador(),
+      Rutas.perfil => _perfil(),
+      _ => null,
+    };
+    if (pantalla == null) return null;
+    return RutaMenu(settings: settings, builder: (_) => pantalla);
   }
 
   // Detalle y edición llevan el id en la URL (?id=5), así sobreviven
@@ -221,21 +242,24 @@ class _MyAppState extends State<MyApp> {
         theme: AppTheme.claro,
         darkTheme: AppTheme.oscuro,
         themeMode: modo,
-        // Aviso de "Sin conexión" arriba de todas las pantallas
-        builder: (context, pantalla) =>
-            AvisoConexion(child: pantalla ?? const SizedBox.shrink()),
+        navigatorKey: _navegador,
+        navigatorObservers: [_observador],
+        // Aviso de "Sin conexión" y menú alrededor de todas las pantallas
+        builder: (context, pantalla) => AvisoConexion(
+          child: MenuPrincipal(
+            sesion: _sesion,
+            observador: _observador,
+            navegador: _navegador,
+            child: pantalla ?? const SizedBox.shrink(),
+          ),
+        ),
         // La raíz escucha la sesión: login, carga o pantalla principal.
         home: ListenableBuilder(
           listenable: _sesion,
           builder: (context, _) => _pantallaInicial(),
         ),
-        routes: {
-          // Sustituye estas pantallas provisionales por las reales:
-          Rutas.nuevaIncidencia: _formulario,
-          Rutas.misIncidencias: (_) => _listado(),
-          Rutas.adminIncidencias: (_) => _panelOperador(),
-        },
-        onGenerateRoute: _rutaConId,
+        onGenerateRoute: (settings) =>
+          _rutaMenu(settings) ?? _rutaConId(settings),
       ),
     );
   }

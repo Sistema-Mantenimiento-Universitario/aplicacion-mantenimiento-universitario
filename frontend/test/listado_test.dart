@@ -16,6 +16,7 @@ import 'package:mantenimiento_universitario/models/usuario.dart';
 import 'package:mantenimiento_universitario/pages/listado_incidencias_page.dart';
 import 'package:mantenimiento_universitario/pages/rutas.dart';
 import 'package:mantenimiento_universitario/theme/app_theme.dart';
+import 'package:mantenimiento_universitario/widgets/chip_filtro.dart';
 import 'package:mantenimiento_universitario/models/datos_incidencia.dart';
 import 'package:mantenimiento_universitario/services/servicio_imagenes.dart';
 import 'package:mantenimiento_universitario/services/servicio_agitado.dart';
@@ -234,8 +235,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Se pueden elegir un estado y una categoría a la vez.
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Pendiente'));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Electricidad'));
+    await tester.tap(find.widgetWithText(ChipFiltro, 'Pendiente'));
+    await tester.tap(find.widgetWithText(ChipFiltro, 'Electricidad'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ver resultados'));
     await tester.pumpAndSettle();
@@ -258,7 +259,7 @@ void main() {
 
     await tester.tap(find.text('Filtros'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Pendiente'));
+    await tester.tap(find.widgetWithText(ChipFiltro, 'Pendiente'));
     await tester.pumpAndSettle();
     // Toca fuera de la hoja para cerrarla.
     await tester.tapAt(const Offset(200, 20));

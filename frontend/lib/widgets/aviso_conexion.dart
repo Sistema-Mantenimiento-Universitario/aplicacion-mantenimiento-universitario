@@ -54,7 +54,7 @@ class _Barra extends StatelessWidget {
     final datosDel = estado.datosDel;
     final texto = datosDel == null
         ? 'Sin conexión con el servidor'
-        : 'Sin conexión · Mostrando datos guardados el '
+        : 'Sin conexión   Mostrando datos guardados el '
               '${AvisoConexion._fecha(datosDel)}';
 
     return Material(

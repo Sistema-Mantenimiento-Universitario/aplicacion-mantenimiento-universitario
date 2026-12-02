@@ -447,11 +447,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Galería'));
     await tester.pumpAndSettle();
-    expect(find.text('Fotos (opcional) · 2 de 5'), findsOneWidget);
+    expect(find.text('Fotos (opcional)   2 de 5'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Quitar foto').first);
     await tester.pumpAndSettle();
-    expect(find.text('Fotos (opcional) · 1 de 5'), findsOneWidget);
+    expect(find.text('Fotos (opcional)   1 de 5'), findsOneWidget);
 
     await _llenarFormulario(tester);
     await tester.tap(find.text('Crear incidencia'));
@@ -480,7 +480,7 @@ void main() {
     // Al cerrar regresa al formulario con la foto
     await tester.tap(find.byType(CloseButton));
     await tester.pumpAndSettle();
-    expect(find.text('Fotos (opcional) · 1 de 5'), findsOneWidget);
+    expect(find.text('Fotos (opcional)   1 de 5'), findsOneWidget);
   });
 
   testWidgets('Si la foto no es válida muestra el motivo', (tester) async {
@@ -499,7 +499,7 @@ void main() {
       find.text('Solo se permiten imágenes JPG, PNG o WEBP'),
       findsOneWidget,
     );
-    expect(find.text('Fotos (opcional) · 0 de 5'), findsOneWidget);
+    expect(find.text('Fotos (opcional)   0 de 5'), findsOneWidget);
   });
 
   testWidgets('Si fallan las fotos, la incidencia se guarda y avisa', (

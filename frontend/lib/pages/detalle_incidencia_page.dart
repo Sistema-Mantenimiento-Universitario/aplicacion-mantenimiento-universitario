@@ -265,7 +265,7 @@ class _DetalleIncidenciaPageState extends State<DetalleIncidenciaPage> {
       Text(i.titulo, style: theme.textTheme.headlineSmall),
       const SizedBox(height: 4),
       Text(
-        '#${i.id} · ${i.categoria.nombre}',
+        '#${i.id}   ${i.categoria.nombre}',
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -611,7 +611,7 @@ class _VisorEvidenciasState extends State<_VisorEvidencias> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          '${_actual + 1} de ${widget.evidencias.length} · '
+          '${_actual + 1} de ${widget.evidencias.length}   '
           '${evidencia.etiquetaTipo}',
         ),
       ),
@@ -788,7 +788,7 @@ class _PuntoHistorial extends StatelessWidget {
                   ],
                   const SizedBox(height: 2),
                   Text(
-                    '${entrada.responsable.nombre} · ${formatoFecha(entrada.fecha)}',
+                    '${entrada.responsable.nombre}   ${formatoFecha(entrada.fecha)}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],

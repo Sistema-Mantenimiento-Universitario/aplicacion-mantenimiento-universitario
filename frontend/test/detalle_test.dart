@@ -163,14 +163,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('2 de 2 · Reporte'), findsOneWidget);
+    expect(find.text('2 de 2   Reporte'), findsOneWidget);
     expect(find.byType(InteractiveViewer), findsWidgets);
 
     await tester.tap(find.byTooltip('Cerrar'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('2 de 2 · Reporte'), findsNothing);
+    expect(find.text('2 de 2   Reporte'), findsNothing);
   });
 
   testWidgets('Si la incidencia no existe muestra el error', (tester) async {

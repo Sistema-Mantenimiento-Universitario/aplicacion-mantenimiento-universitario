@@ -574,7 +574,7 @@ class _FormularioIncidenciaPageState extends State<FormularioIncidenciaPage> {
 
     return [
       Text(
-        'Fotos (opcional) · ${_fotos.length} de ${LimitesIncidencia.fotosMax}',
+        'Fotos (opcional)   ${_fotos.length} de ${LimitesIncidencia.fotosMax}',
         style: theme.textTheme.titleMedium,
       ),
       const SizedBox(height: 8),

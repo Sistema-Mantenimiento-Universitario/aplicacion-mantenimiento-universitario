@@ -121,7 +121,7 @@ class _Renglon extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${incidencia.categoria.nombre} · '
+                    '${incidencia.categoria.nombre}   '
                     '${_fecha(incidencia.fechaCreacion)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

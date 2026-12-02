@@ -28,6 +28,7 @@ class MenuLateral extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fondo = Theme.of(context).scaffoldBackgroundColor;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
     final indice = opciones.indexWhere((o) => o.ruta == rutaActual);
 
     return Material(
@@ -38,7 +39,7 @@ class MenuLateral extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: ColoredBox(
-              color: AppColors.morado,
+              color: oscuro ? AppColors.superficieOscura : AppColors.morado,
               child: LayoutBuilder(
                 builder: (context, limites) {
                   // Si la ventana es muy baja, el menú se puede desplazar
@@ -50,7 +51,7 @@ class MenuLateral extends StatelessWidget {
                     child: SizedBox(
                       width: _ancho,
                       height: alto,
-                      child: _contenido(indice, fondo),
+                      child: _contenido(indice, fondo, oscuro),
                     ),
                   );
                 },
@@ -62,7 +63,7 @@ class MenuLateral extends StatelessWidget {
     );
   }
 
-  Widget _contenido(int indice, Color fondo) {
+  Widget _contenido(int indice, Color fondo, bool oscuro) {
     return TweenAnimationBuilder<double>(
       // La marca se desliza hasta la opción elegida
       tween: Tween(end: indice.toDouble()),
@@ -74,7 +75,8 @@ class MenuLateral extends StatelessWidget {
             : _Marca(
                 arriba: _altoLogo + posicion * _altoOpcion,
                 alto: _altoOpcion,
-                color: fondo,
+                color: oscuro ? AppColors.moradoApagado : fondo,
+                pastilla: oscuro,
               ),
         child: Column(
           children: [
@@ -124,9 +126,10 @@ class _Opcion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
     final color = Color.lerp(
-      AppColors.blanco,
-      Theme.of(context).colorScheme.primary,
+      oscuro ? AppColors.gris : AppColors.blanco,
+      oscuro ? AppColors.blanco : AppColors.morado,
       cercania,
     );
 
@@ -166,14 +169,31 @@ class _Opcion extends StatelessWidget {
 }
 
 class _Marca extends CustomPainter {
-  const _Marca({required this.arriba, required this.alto, required this.color});
+  const _Marca({
+    required this.arriba,
+    required this.alto,
+    required this.color,
+    required this.pastilla,
+  });
 
   final double arriba;
   final double alto;
   final Color color;
+  final bool pastilla;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (pastilla) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(12, arriba + 4, size.width - 24, alto - 8),
+          const Radius.circular(20),
+        ),
+        Paint()..color = color,
+      );
+      return;
+    }
+
     const curva = 20.0; // curvas hacia afuera, en el borde derecho
     const radio = Radius.circular(28); // esquinas de la izquierda
     const izquierda = 10.0;
@@ -204,5 +224,7 @@ class _Marca extends CustomPainter {
 
   @override
   bool shouldRepaint(_Marca anterior) =>
-      anterior.arriba != arriba || anterior.color != color;
+      anterior.arriba != arriba ||
+      anterior.color != color ||
+      anterior.pastilla != pastilla;
 }

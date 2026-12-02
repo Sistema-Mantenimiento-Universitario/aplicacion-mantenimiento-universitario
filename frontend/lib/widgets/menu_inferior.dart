@@ -24,6 +24,7 @@ class MenuInferior extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final indice = opciones.indexWhere((o) => o.ruta == rutaActual);
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
 
     return Material(
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -40,6 +41,8 @@ class MenuInferior extends StatelessWidget {
               painter: _Barra(
                 posicion: indice < 0 ? null : posicion,
                 cantidad: opciones.length,
+                color: oscuro ? AppColors.superficieOscura : AppColors.morado,
+                colorPunto: oscuro ? AppColors.blanco : AppColors.morado,
               ),
               child: menu,
             ),
@@ -81,7 +84,10 @@ class _Opcion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = elegida ? AppColors.blanco : AppColors.lilaClaro;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final color = elegida
+        ? AppColors.blanco
+        : (oscuro ? AppColors.gris : AppColors.lilaClaro);
 
     return Semantics(
       button: true,
@@ -120,11 +126,18 @@ class _Opcion extends StatelessWidget {
 }
 
 class _Barra extends CustomPainter {
-  const _Barra({required this.posicion, required this.cantidad});
+  const _Barra({
+    required this.posicion,
+    required this.cantidad,
+    required this.color,
+    required this.colorPunto,
+  });
 
   // Qué opción está marcada. A media animación queda entre dos (p. ej. 1.4)
   final double? posicion;
   final int cantidad;
+  final Color color;
+  final Color colorPunto;
 
   static const _radio = 24.0;
   static const _mitadCurva = 30.0;
@@ -132,7 +145,7 @@ class _Barra extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final pincel = Paint()..color = AppColors.morado;
+    final pincel = Paint()..color = color;
     final ancho = size.width;
     final alto = size.height;
     final lugar = posicion;
@@ -169,10 +182,13 @@ class _Barra extends CustomPainter {
       ..close();
 
     canvas.drawPath(forma, pincel);
-    canvas.drawCircle(Offset(x, 4), 6, pincel);
+    canvas.drawCircle(Offset(x, 4), 6, Paint()..color = colorPunto);
   }
 
   @override
   bool shouldRepaint(_Barra anterior) =>
-      anterior.posicion != posicion || anterior.cantidad != cantidad;
+      anterior.posicion != posicion ||
+      anterior.cantidad != cantidad ||
+      anterior.color != color ||
+      anterior.colorPunto != colorPunto;
 }

@@ -20,10 +20,11 @@ class AppColors {
   static const texto = Color(0xFF2D2A3A);
   static const blanco = Colors.white;
 
-  // Modo oscuro (derivados de la paleta, con tinte morado)
-  static const fondoOscuro = Color(0xFF1C1A24);
-  static const superficieOscura = Color(0xFF262333);
-  static const bordeOscuro = Color(0xFF3D3752);
+  // Modo oscuro
+  static const fondoOscuro = Color(0xFF18181C);
+  static const superficieOscura = Color(0xFF222126);
+  static const bordeOscuro = Color(0xFF3B3A41);
+  static const moradoApagado = Color(0xFF5E5285);
 }
 
 /// Modo de tema actual. Empieza siguiendo al sistema operativo/navegador.
@@ -131,7 +132,6 @@ class AppTheme {
         foregroundColor: AppColors.amarillo,
         elevation: 0,
         scrolledUnderElevation: 0,
-        shape: Border(bottom: BorderSide(color: AppColors.amarillo, width: 2)),
       ),
       cardTheme: CardThemeData(
         color: AppColors.superficieOscura,

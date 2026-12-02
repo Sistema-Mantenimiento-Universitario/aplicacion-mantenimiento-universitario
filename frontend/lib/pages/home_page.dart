@@ -398,13 +398,24 @@ class _TarjetaAcceso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final borde = oscuro ? AppColors.bordeOscuro : acceso.borde;
+    final fondoIcono = oscuro
+        ? Color.alphaBlend(
+            acceso.borde.withValues(alpha: 0.25),
+            AppColors.superficieOscura,
+          )
+        : acceso.color;
+    final colorIcono = oscuro
+        ? Color.lerp(acceso.borde, AppColors.blanco, 0.4)
+        : acceso.sobreColor;
 
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: acceso.borde, width: 2),
+        side: BorderSide(color: borde, width: 2),
       ),
       child: InkWell(
         onTap: onTap,
@@ -415,12 +426,12 @@ class _TarjetaAcceso extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(compacto ? 8 : 12),
                 decoration: BoxDecoration(
-                  color: acceso.color,
+                  color: fondoIcono,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
                   acceso.icono,
-                  color: acceso.sobreColor,
+                  color: colorIcono,
                   size: compacto ? 22 : 30,
                 ),
               ),

@@ -16,6 +16,7 @@ import 'package:mantenimiento_universitario/pages/panel_operador_page.dart';
 import 'package:mantenimiento_universitario/services/servicio_agitado.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:mantenimiento_universitario/theme/app_theme.dart';
+import 'package:mantenimiento_universitario/widgets/chip_filtro.dart';
 import 'package:mantenimiento_universitario/widgets/estado_chip.dart';
 
 const _luis = Usuario(
@@ -155,6 +156,73 @@ void main() {
 
     expect(find.byType(Dismissible), findsNWidgets(3));
     expect(find.text('Silla rota en el aula 204'), findsNothing); // en proceso
+  });
+
+  testWidgets('Busca sin importar acentos y se puede borrar', (tester) async {
+    await _abrirPanel(tester);
+
+    await tester.enterText(find.byType(TextField), 'lampara');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lámpara fundida en el pasillo'), findsOneWidget);
+    expect(find.text('Bote de basura desbordado'), findsNothing);
+    expect(find.text('Todas  1'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'xyz');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Ninguna incidencia coincide con los filtros'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Borrar búsqueda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Todas  7'), findsOneWidget);
+  });
+
+  testWidgets('Web: filtra por categoría desde el panel izquierdo', (
+    tester,
+  ) async {
+    await _abrirPanel(tester);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('panel-categorias')),
+        matching: find.text('Electricidad'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lámpara fundida en el pasillo'), findsOneWidget);
+    expect(find.text('Bote de basura desbordado'), findsNothing);
+
+    // Limpiar filtros quita la categoría, el estado y la búsqueda
+    await tester.tap(find.textContaining('Pendiente  '));
+    await tester.enterText(find.byType(TextField), 'lampara');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Limpiar filtros'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Todas  7'), findsOneWidget);
+    expect(find.text('Bote de basura desbordado'), findsOneWidget);
+    expect(find.text('Limpiar filtros'), findsNothing);
+  });
+
+  testWidgets('Celular: filtra por categoría con el botón Filtros', (
+    tester,
+  ) async {
+    await _abrirPanel(tester);
+    tester.view.physicalSize = const Size(400, 900);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('panel-categorias')), findsNothing);
+
+    await tester.tap(find.text('Filtros'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChipFiltro, 'Limpieza'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bote de basura desbordado'), findsOneWidget);
+    expect(find.text('Lámpara fundida en el pasillo'), findsNothing);
   });
 
   testWidgets('Deslizar a la derecha avanza al siguiente estado', (

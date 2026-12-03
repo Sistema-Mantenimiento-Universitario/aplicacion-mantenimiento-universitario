@@ -3,7 +3,31 @@ import 'package:flutter/material.dart';
 import '../models/usuario.dart';
 import '../theme/app_theme.dart';
 
-/// F6 · Pantalla de perfil y configuración.
+// Pregunta antes de cerrar la sesión. La usan el perfil y el menú
+Future<bool> confirmarCerrarSesion(BuildContext context) async {
+  final confirmar = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('¿Cerrar sesión?'),
+      content: const Text(
+        'Tendrás que volver a iniciar sesión para usar la aplicación.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('Salir'),
+        ),
+      ],
+    ),
+  );
+  return confirmar ?? false;
+}
+
+// Pantalla de perfil y configuración
 class PerfilPage extends StatelessWidget {
   const PerfilPage({
     super.key,
@@ -16,26 +40,8 @@ class PerfilPage extends StatelessWidget {
   /// Borra la sesión local; `main.dart` muestra entonces el login.
   final VoidCallback onCerrarSesion;
 
-  Future<void> _confirmarCerrarSesion(BuildContext context) async {
-    final confirmar = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('¿Cerrar sesión?'),
-        content: const Text(
-          'Tendrás que volver a iniciar sesión para usar la aplicación.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Salir'),
-          ),
-        ],
-      ),
-    );
+  Future<void> _cerrarSesion(BuildContext context) async {
+    final confirmar = await confirmarCerrarSesion(context);
     if (confirmar != true || !context.mounted) return;
 
     // Cierra las pantallas abiertas para que quede visible el login.
@@ -167,7 +173,7 @@ class PerfilPage extends StatelessWidget {
 
                   // Cerrar sesión
                   OutlinedButton.icon(
-                    onPressed: () => _confirmarCerrarSesion(context),
+                    onPressed: () => _cerrarSesion(context),
                     icon: const Icon(Icons.logout),
                     label: const Text('Cerrar sesión'),
                     style: OutlinedButton.styleFrom(

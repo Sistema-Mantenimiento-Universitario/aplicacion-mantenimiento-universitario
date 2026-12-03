@@ -6,6 +6,7 @@ class Rutas {
   static const adminIncidencias = '/incidencias/admin';
   static const detalleIncidencia = '/incidencias/detalle';
   static const editarIncidencia = '/incidencias/editar';
+  static const perfil = '/perfil';
 
   // El id va en la URL (p. ej. /incidencias/detalle?id=5) para que la
   // pantalla se pueda volver a abrir al recargar la página en web

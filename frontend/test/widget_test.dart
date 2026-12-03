@@ -112,7 +112,7 @@ void main() {
   testWidgets('Usuario: ve su resumen y sus accesos', (tester) async {
     await _abrirHome(tester, _ana, _fake(_ana));
 
-    expect(find.text('Hola, Ana López'), findsOneWidget);
+    expect(find.text('¡Hola, Ana!'), findsOneWidget);
     expect(find.text('Total: 5'), findsOneWidget);
     expect(find.text('Pendientes'), findsOneWidget);
     expect(find.text('Canceladas'), findsOneWidget);

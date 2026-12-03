@@ -39,7 +39,7 @@ void main() {
 
     expect(
       find.text(
-        'Sin conexión · Mostrando datos guardados el 24/11 a las 18:40',
+        'Sin conexión   Mostrando datos guardados el 24/11 a las 18:40',
       ),
       findsOneWidget,
     );

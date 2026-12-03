@@ -46,6 +46,57 @@ Y pegar, en este orden, el contenido de `database/schema.sql` y `database/datos_
 SELECT id_categoria, HEX(nombre) FROM categorias;  -- "í" aparece como C3AD y "ó" como C3B3
 ```
 
+## Cargar los datos de demostración
+
+Son 50 incidencias inventadas con su historial y sus fotos. Se cargan en este orden:
+
+| Paso | Qué se carga | Cómo |
+|---|---|---|
+| 1 | `database/datos_demo.sql` | 50 incidencias y 130 movimientos de historial, en una transacción |
+| 2 | `backend/scripts/subir_fotos_demo.js` | Sube las 58 fotos por la API, contra el backend ya desplegado |
+| 3 | `database/datos_demo_evidencias.sql` | Ajusta fecha y autor de cada foto para que cuadren con su incidencia |
+
+Antes del paso 1 tienen que estar cargados `schema.sql`, `datos_prueba.sql` y `datos_categorias.sql`. Si falta alguno, el script se detiene con un mensaje que dice cuál.
+
+**Los archivos SQL están en UTF-8 y los acentos tienen que llegar intactos**, porque las incidencias se identifican por su título. Hay dos formas seguras:
+
+- **MySQL Workbench:** File > Open SQL Script y ejecutar. Es la recomendada, y la única práctica contra Railway.
+- **Redirigiendo el archivo** a la entrada del cliente de MySQL. En Windows (PowerShell):
+
+```powershell
+cmd /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 mantenimiento_universitario < database\datos_demo.sql'
+```
+
+En Linux, macOS o Git Bash:
+
+```bash
+mysql -u root -p --default-character-set=utf8mb4 mantenimiento_universitario < database/datos_demo.sql
+```
+
+No usar el comando `source` del cliente (`mysql -e "source archivo.sql"`) en la consola de Windows: reinterpreta el archivo con la página de códigos de la consola y los acentos llegan dañados. Tampoco pegar el contenido en la consola de Railway. Los dos archivos SQL lo detectan y se detienen antes de insertar nada.
+
+Para las fotos del paso 2, las imágenes van en `database/fotos_demo/` con los nombres que lista `database/fotos_demo.json`, y el backend tiene que estar corriendo:
+
+```powershell
+$env:API_URL = "http://localhost:3000/api"
+$env:DEMO_CORREO = "operador@uaa.mx"
+$env:DEMO_PASSWORD = "<contraseña del operador>"
+node backend/scripts/subir_fotos_demo.js
+```
+
+El script se puede repetir: no vuelve a subir una foto que la incidencia ya tiene. Al final imprime un resumen con las fotos subidas, las que ya estaban y los archivos que falten.
+
+Después del paso 3, para comprobar que todo quedó bien:
+
+```sql
+SELECT COUNT(*) FROM incidencias;                        -- 50
+SELECT estado, COUNT(*) FROM incidencias GROUP BY estado;
+SELECT COUNT(*) FROM evidencias;                         -- 58
+SELECT titulo FROM incidencias WHERE titulo LIKE '%Lámpara%' LIMIT 3;  -- los acentos deben verse bien
+```
+
+`datos_demo.sql` se ejecuta **una sola vez**: los correos de los usuarios de demostración son únicos, así que al repetirlo falla en el primer INSERT y no carga nada. `datos_demo_evidencias.sql` sí se puede repetir.
+
 ## Fechas
 
 La API maneja todas las fechas en UTC (`db.js` fija la zona horaria de la conexión) y la app las convierte a la hora local del dispositivo.

@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 
 import '../data/cliente_con_cache.dart';
 import '../data/incidencias_repository.dart';
+import '../models/categoria.dart';
 import '../models/estado_incidencia.dart';
 import '../models/incidencia.dart';
 import '../models/transiciones_estado.dart';
 import '../models/usuario.dart';
 import '../services/servicio_agitado.dart';
+import '../widgets/chip_filtro.dart';
 import '../widgets/estado_chip.dart';
 import 'rutas.dart';
 
@@ -65,6 +67,16 @@ class _PanelOperadorPageState extends State<PanelOperadorPage> {
   // null = todas, agrupadas por estado
   EstadoIncidencia? _filtro;
 
+  // La búsqueda se hace sobre la lista ya cargada, sin pedir nada a la API
+  final _buscador = TextEditingController();
+
+  // null = todas las categorías
+  int? _idCategoria;
+  List<Categoria> _categorias = const [];
+
+  // A partir de este ancho las categorías van en un panel a la izquierda
+  static const _anchoWeb = 720.0;
+
   // Incidencias con un cambio de estado en curso
   final Set<int> _procesando = {};
 
@@ -77,6 +89,7 @@ class _PanelOperadorPageState extends State<PanelOperadorPage> {
   void initState() {
     super.initState();
     _cargar();
+    _cargarCategorias();
     _escuchaAgitado = widget.servicioAgitado?.agitados.listen(
       (_) => _alAgitar(),
     );
@@ -88,6 +101,7 @@ class _PanelOperadorPageState extends State<PanelOperadorPage> {
   void dispose() {
     solicitudRecarga.removeListener(_cargar);
     _escuchaAgitado?.cancel();
+    _buscador.dispose();
     super.dispose();
   }
 
@@ -129,8 +143,44 @@ class _PanelOperadorPageState extends State<PanelOperadorPage> {
     }
   }
 
+  Future<void> _cargarCategorias() async {
+    try {
+      final categorias = await widget.repositorio.obtenerCategorias();
+      if (mounted) setState(() => _categorias = categorias);
+    } on ApiException catch (e) {
+      if (e.sesionExpirada) _sesionExpirada();
+    }
+  }
+
+  // Sin acentos ni mayúsculas, para que "lampara" encuentre "Lámpara"
+  static String _normalizar(String texto) => texto
+      .toLowerCase()
+      .replaceAll('á', 'a')
+      .replaceAll('é', 'e')
+      .replaceAll('í', 'i')
+      .replaceAll('ó', 'o')
+      .replaceAll('ú', 'u')
+      .replaceAll('ü', 'u');
+
+  // Filtra por categoría y busca por número, título, categoría, quién
+  // reportó y operador
+  List<Incidencia> get _visibles {
+    final buscado = _normalizar(_buscador.text.trim().replaceAll('#', ''));
+    final todas = (_incidencias ?? const <Incidencia>[]).where(
+      (i) => _idCategoria == null || i.categoria.id == _idCategoria,
+    );
+    if (buscado.isEmpty) return todas.toList();
+    return todas.where((i) {
+      final texto = _normalizar(
+        '${i.id} ${i.titulo} ${i.categoria.nombre} '
+        '${i.reportadoPor.nombre} ${i.operador?.nombre ?? ''}',
+      );
+      return texto.contains(buscado);
+    }).toList();
+  }
+
   List<Incidencia> _dePorEstado(EstadoIncidencia estado) =>
-      (_incidencias ?? const []).where((i) => i.estado == estado).toList();
+      _visibles.where((i) => i.estado == estado).toList();
 
   // Cambia el estado. Si hace falta, primero pide solución o comentario.
   // Devuelve true si el cambio se guardó
@@ -282,57 +332,225 @@ class _PanelOperadorPageState extends State<PanelOperadorPage> {
               texto: _error ?? 'Sin datos',
               onReintentar: _cargar,
             )
-          : RefreshIndicator(
-              onRefresh: _cargar,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 900),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _filtros(),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Desliza a la derecha para avanzar de estado, '
-                            'a la izquierda para cancelar. Mantén presionado '
-                            'para ver más opciones.',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 16),
-                          ..._lista(),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          : LayoutBuilder(
+              builder: (context, medidas) => medidas.maxWidth >= _anchoWeb
+                  ? _vistaWeb()
+                  : _listaConRefresco(celular: true),
             ),
     );
   }
 
+  Widget _listaConRefresco({required bool celular}) {
+    return RefreshIndicator(
+      onRefresh: _cargar,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (celular) _buscadorCelular(),
+                  _filtros(),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Desliza a la derecha para avanzar de estado, '
+                    'a la izquierda para cancelar. Mantén presionado '
+                    'para ver más opciones.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 16),
+                  ..._lista(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Web y pantallas anchas: buscador y categorías a la izquierda, los estados
+  // se quedan arriba de la lista
+  Widget _vistaWeb() {
+    final theme = Theme.of(context);
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1200),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 280,
+              child: ListView(
+                key: const ValueKey('panel-categorias'),
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text(
+                    'Filtra los resultados',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  _buscadorCampo(),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text('Categoría', style: theme.textTheme.titleSmall),
+                  ),
+                  for (final c in _categorias)
+                    ListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                      title: Text(
+                        c.nombre,
+                        style: c.id == _idCategoria
+                            ? const TextStyle(fontWeight: FontWeight.bold)
+                            : null,
+                      ),
+                      selected: c.id == _idCategoria,
+                      selectedTileColor: theme.colorScheme.primary.withValues(
+                        alpha: 0.12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      onTap: () => _elegirCategoria(c.id),
+                    ),
+                ],
+              ),
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: _listaConRefresco(celular: false)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Tocar la categoría elegida la quita
+  void _elegirCategoria(int id) =>
+      setState(() => _idCategoria = id == _idCategoria ? null : id);
+
+  // Celular: buscador y botón para filtrar por categoría
+  Widget _buscadorCelular() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Expanded(child: _buscadorCampo()),
+          const SizedBox(width: 8),
+          Badge(
+            isLabelVisible: _idCategoria != null,
+            label: const Text('1'),
+            child: OutlinedButton.icon(
+              onPressed: _abrirCategorias,
+              icon: const Icon(Icons.tune),
+              label: const Text('Filtros'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _abrirCategorias() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (contextHoja) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Categoría',
+                style: Theme.of(contextHoja).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final c in _categorias)
+                    ChipFiltro(
+                      texto: c.nombre,
+                      elegido: c.id == _idCategoria,
+                      onTap: () {
+                        _elegirCategoria(c.id);
+                        Navigator.pop(contextHoja);
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buscadorCampo() {
+    return TextField(
+      controller: _buscador,
+      onChanged: (_) => setState(() {}),
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: 'Buscar incidencias',
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _buscador.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Borrar búsqueda',
+                icon: const Icon(Icons.clear),
+                onPressed: () => setState(_buscador.clear),
+              ),
+        border: const OutlineInputBorder(),
+        isDense: true,
+      ),
+    );
+  }
+
   Widget _filtros() {
-    final total = _incidencias?.length ?? 0;
+    final total = _visibles.length;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
-        ChoiceChip(
-          label: Text('Todas  $total'),
-          selected: _filtro == null,
-          onSelected: (_) => setState(() => _filtro = null),
+        ChipFiltro(
+          texto: 'Todas  $total',
+          elegido: _filtro == null,
+          onTap: () => setState(() => _filtro = null),
         ),
         for (final estado in _orden)
-          ChoiceChip(
-            label: Text('${estado.etiqueta}  ${_dePorEstado(estado).length}'),
-            selected: _filtro == estado,
-            onSelected: (_) => setState(() => _filtro = estado),
+          ChipFiltro(
+            texto: '${estado.etiqueta}  ${_dePorEstado(estado).length}',
+            estilo: estiloEstado(context, estado),
+            elegido: _filtro == estado,
+            onTap: () => setState(() => _filtro = estado),
+          ),
+        if (_hayFiltros)
+          TextButton.icon(
+            onPressed: _limpiarFiltros,
+            icon: const Icon(Icons.filter_alt_off_outlined),
+            label: const Text('Limpiar filtros'),
           ),
       ],
     );
   }
+
+  bool get _hayFiltros =>
+      _filtro != null || _idCategoria != null || _buscador.text.isNotEmpty;
+
+  void _limpiarFiltros() => setState(() {
+    _filtro = null;
+    _idCategoria = null;
+    _buscador.clear();
+  });
 
   List<Widget> _lista() {
     // Un estado elegido: lista simple
@@ -350,9 +568,15 @@ class _PanelOperadorPageState extends State<PanelOperadorPage> {
     }
 
     // Todas: agrupadas por estado
-    if ((_incidencias ?? const []).isEmpty) {
-      return const [
-        _Aviso(icono: Icons.inbox_outlined, texto: 'No hay incidencias'),
+    if (_visibles.isEmpty) {
+      final sinFiltros = _buscador.text.isEmpty && _idCategoria == null;
+      return [
+        _Aviso(
+          icono: sinFiltros ? Icons.inbox_outlined : Icons.search_off,
+          texto: sinFiltros
+              ? 'No hay incidencias'
+              : 'Ninguna incidencia coincide con los filtros',
+        ),
       ];
     }
     return [

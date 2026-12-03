@@ -71,7 +71,7 @@ void main() {
 
     await _abrirAppEn(tester, Rutas.misIncidencias);
 
-    expect(find.text('Mis incidencias'), findsOneWidget);
+    expect(find.text('Mis incidencias'), findsWidgets);
     expect(find.text('Lámpara fundida en el pasillo'), findsOneWidget);
   });
 

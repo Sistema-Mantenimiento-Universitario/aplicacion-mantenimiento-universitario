@@ -29,7 +29,7 @@ Las rutas de este documento incluyen el prefijo `/api`. En los Issues del proyec
 | POST | `/api/auth/registro` | Público | Registra un usuario nuevo (opcional) |
 | POST | `/api/auth/login` | Público | Inicia sesión y devuelve el token |
 | GET | `/api/auth/perfil` | `usuario`, `operador` | Devuelve los datos del usuario del token |
-| POST | `/api/incidencias` | `usuario`, `operador` | Crea una incidencia |
+| POST | `/api/incidencias` | `usuario` | Crea una incidencia |
 | GET | `/api/incidencias` | `usuario`, `operador` | Lista incidencias con búsqueda y filtros |
 | GET | `/api/incidencias/resumen` | `usuario`, `operador` | Conteo de incidencias por estado |
 | GET | `/api/incidencias/:id` | `usuario`, `operador` | Detalle de una incidencia |
@@ -218,7 +218,7 @@ Cuando una incidencia ya tiene operador, `operador` es `{ "id_usuario": 2, "nomb
 
 ### POST `/api/incidencias`
 
-- **Rol:** `usuario` u `operador`.
+- **Rol:** `usuario`. El operador no crea incidencias y recibe 403.
 - **Descripción:** crea una incidencia en estado `pendiente` y registra la creación en el historial.
 
 **Cuerpo:**
@@ -239,7 +239,7 @@ Cuando una incidencia ya tiene operador, `operador` es `{ "id_usuario": 2, "nomb
 
 **Respuesta 201:** el objeto incidencia.
 
-**Errores:** 400 (datos inválidos, falta la ubicación, o categoría inexistente o inactiva), 401, 500.
+**Errores:** 400 (datos inválidos, falta la ubicación, o categoría inexistente o inactiva), 401, 403 (el rol es operador), 500.
 
 ### GET `/api/incidencias`
 

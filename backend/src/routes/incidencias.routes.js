@@ -15,7 +15,7 @@ const router = Router();
 
 router.use(verificarToken);
 
-router.post('/', verificarRol('usuario', 'operador'), crear);
+router.post('/', verificarRol('usuario'), crear);
 router.get('/', listar);
 
 router.get('/resumen', resumen);

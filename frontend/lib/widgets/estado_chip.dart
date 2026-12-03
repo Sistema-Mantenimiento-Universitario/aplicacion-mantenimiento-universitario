@@ -65,12 +65,12 @@ class EstadoChip extends StatelessWidget {
       switch (estado) {
         EstadoIncidencia.pendiente => (
           Icons.schedule,
-          AppColors.amarilloClaro,
-          AppColors.amarillo,
+          AppColors.naranjaClaro,
+          AppColors.naranja,
         ),
         EstadoIncidencia.asignada => (
           Icons.assignment_ind_outlined,
-          AppColors.lilaClaro,
+          AppColors.lilaSuave,
           AppColors.morado,
         ),
         EstadoIncidencia.enProceso => (
@@ -80,13 +80,13 @@ class EstadoChip extends StatelessWidget {
         ),
         EstadoIncidencia.finalizada => (
           Icons.check,
-          AppColors.blanco,
-          AppColors.morado,
+          AppColors.verdeClaro,
+          AppColors.verde,
         ),
         EstadoIncidencia.cancelada => (
           Icons.block,
-          AppColors.blanco,
-          AppColors.lilaClaro,
+          AppColors.grisClaro,
+          AppColors.gris,
         ),
       };
 }

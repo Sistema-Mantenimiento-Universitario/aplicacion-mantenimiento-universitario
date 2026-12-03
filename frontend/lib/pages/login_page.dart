@@ -368,6 +368,15 @@ class _LoginPageState extends State<LoginPage> {
                     )
                   : const Text('Entrar'),
             ),
+            const SizedBox(height: 16),
+            Text(
+              'Proyecto académico de Programación de Dispositivos Móviles. '
+              'No es un servicio oficial de la UAA.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),

@@ -8,7 +8,7 @@ Proyecto final de **Programación de Dispositivos Móviles**, Ingeniería en Sis
 
 | Nombre | GitHub |
 |---|---|
-| Ana Lorena Rosales Delgado| Lorena-Rosales |
+| Ana Lorena Rosales Delgado | Lorena-Rosales |
 | Alexander Vladimir Rangel Gudiño | Alexa646 |
 | Joel Narvaez Martinez | JoelNarvaez |
 | Fatima Mariel Villalpando Mota | vmmariel |
@@ -87,7 +87,7 @@ aplicacion-mantenimiento-universitario/
 | Herramienta | Versión |
 |---|---|
 | Git | Cualquier versión reciente |
-| Node.js | 22 (probado con v22.14.0) |
+| Node.js | 20 o superior (probado con v22.14.0) |
 | npm | 11 (probado con 11.11.0) |
 | MySQL | 8.0.16 o superior (probado con 8.0.46); las restricciones `CHECK` solo se aplican desde la 8.0.16 |
 | Flutter | 3.47 o superior, con `flutter doctor` sin problemas |
@@ -217,7 +217,7 @@ Todas las rutas llevan el prefijo `/api`, excepto las imágenes, que se sirven e
 | GET | `/api/categorias` | Usuario, operador |
 | POST | `/api/categorias` | Operador |
 | PUT | `/api/categorias/:id` | Operador |
-| POST | `/api/incidencias` | Usuario, operador |
+| POST | `/api/incidencias` | Usuario |
 | GET | `/api/incidencias` | Usuario (las suyas), operador (todas) |
 | GET | `/api/incidencias/resumen` | Usuario, operador |
 | GET | `/api/incidencias/:id` | Usuario (creador), operador |
